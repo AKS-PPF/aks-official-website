@@ -852,6 +852,12 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
           if (dx < 0 || gallery.scrollLeft > 0) loadImage(gallery.children[1]);
         }
       }, { passive: true });
+      gallery.addEventListener('wheel', event => {
+        // Desktop trackpads can scroll horizontally without touch events.
+        if (event.deltaX > 0 && Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.25) {
+          loadImage(gallery.children[1]);
+        }
+      }, { passive: true });
       gallery.addEventListener('click', event => {
         if (horizontalGesture) { event.preventDefault(); event.stopPropagation(); horizontalGesture = false; }
       });
