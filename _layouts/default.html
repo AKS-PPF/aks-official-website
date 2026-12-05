@@ -41,7 +41,8 @@
     <link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { corePlugins: { preflight: false } }</script>
+    <!-- Match production's effective reset. Its old pre-CDN config never disabled Preflight. -->
+    <script>tailwind.config = { corePlugins: { preflight: true } }</script>
     
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

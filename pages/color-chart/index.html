@@ -193,6 +193,8 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
   }
 
   .aks-input {
+    /* Match the AI workbench: iOS can focus this field without automatic zoom. */
+    font-size: 16px;
     padding: 0 16px 0 48px;
     outline: none;
     appearance: none;
@@ -480,6 +482,15 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     width: 100%;
   }
 
+  .aks-load-more-wrapper.is-automatic {
+    height: 1px;
+    padding: 0;
+  }
+
+  .aks-load-more-wrapper.is-automatic .aks-load-more-btn {
+    display: none;
+  }
+
   .aks-load-more-btn {
     background: var(--panel-bg);
     backdrop-filter: blur(30px) saturate(160%);
@@ -514,12 +525,14 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     .p--bigger.strong { font-size: 16px; margin-top: 16px; }
     .aks-filter-bar-wrapper { margin-bottom: 24px; min-height: 52px; }
     .aks-filter-bar { padding: 6px; gap: 6px; }
-    .aks-filter-bar.is-fixed { top: 65px; width: calc(100% - 24px); }
+    .aks-filter-bar.is-fixed { top: calc(65px + var(--catalog-visual-top, 0px)); width: calc(100% - 24px); }
     .aks-filter-search { min-width: 0; flex: 1.4; }
     .aks-filter-select-wrap { width: auto; flex: 1; min-width: 0; }
     
     .aks-input,
-    .aks-custom-select { height: 40px; font-size: 15px; }
+    .aks-custom-select { height: 40px; }
+    .aks-custom-select { font-size: 15px; }
+    .aks-input::placeholder { font-size: 15px; }
     .aks-select-trigger { padding-left: 36px; padding-right: 10px; font-size: 13px; }
     .aks-select-arrow { display: none; }
     .aks-filter-icon { left: 12px; font-size: 13px; }
@@ -590,12 +603,20 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     </div>
 
     <div class="aks-grid" id="color-grid">
+      {% comment %}Stable partition at build time; only verified car assets get priority.{% endcomment %}
+      {% assign photo_groups = "available,remaining" | split: "," %}
+      {% for photo_group in photo_groups %}
       {% for color in site.colors %}
       {% if color.show_page == true %}
       {% assign has_hover = false %}
       {% if color.image_car and color.image_car != "" %}
       {% assign has_hover = true %}
       {% endif %}
+      {% assign car_thumbnail = site.data.car_thumbnails[color.code] %}
+      {% assign has_verified_car = false %}
+      {% if has_hover and car_thumbnail %}{% assign has_verified_car = true %}{% endif %}
+      {% if photo_group == "available" and has_verified_car == false %}{% continue %}{% endif %}
+      {% if photo_group == "remaining" and has_verified_car == true %}{% continue %}{% endif %}
 
       <a href="{{ color.url | relative_url }}" class="aks-card color-item" data-search="{{ color.title_zh | downcase }} {{ color.title_en | downcase }} {{ color.code | downcase }}" data-series="{{ color.series | downcase }}">
         <div class="aks-thumb-wrapper">
@@ -608,7 +629,6 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
             <div class="aks-img-slide" role="img" aria-label="{{ color.title_zh }}：色卡圖片尚未提供"></div>
             {% endif %}
             {% if has_hover %}
-            {% assign car_thumbnail = site.data.car_thumbnails[color.code] %}
             {% if car_thumbnail %}
             {% assign car_smallest = car_thumbnail.images | first %}
             <img data-src="{{ car_smallest.path | relative_url }}" data-srcset="{% for image in car_thumbnail.images %}{{ image.path | relative_url }} {{ image.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}" sizes="(max-width: 768px) calc((100vw - 60px) / 2), (max-width: 951px) calc((100vw - 80px) / 2), (max-width: 1263px) calc((100vw - 112px) / 3), 294px" width="{{ car_smallest.width }}" height="{{ car_smallest.height }}" loading="eager" decoding="async" class="aks-img-slide" alt="{{ color.title_zh }} 實車展示">
@@ -633,6 +653,7 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
       </a>
       {% endif %}
       {% endfor %}
+      {% endfor %}
 
       <div class="aks-empty-state" id="empty-state">
         <i class="fa-solid fa-magnifying-glass" style="font-size: 32px; margin-bottom: 16px; opacity: 0.3;"></i><br>
@@ -651,9 +672,17 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     // === JS 吸頂邏輯 ===
     const dockWrapper = document.getElementById('filter-dock-wrapper');
     const filterDock = document.getElementById('filter-dock');
+    const searchInput = document.getElementById('filter-search');
     function handleScroll() {
+      const visual = window.visualViewport;
+      if (visual && Math.abs(visual.scale - 1) > .05) return; // Preserve pinch zoom.
+      // Keep the fixed filter in view while the iPhone keyboard pans the visual
+      // viewport. This long page keeps normal document scrolling and its height.
+      const visualTop = window.innerWidth <= 768 && document.activeElement === searchInput
+        ? Math.max(0, visual?.offsetTop || 0) : 0;
+      filterDock.style.setProperty('--catalog-visual-top', `${visualTop}px`);
       const rect = dockWrapper.getBoundingClientRect();
-      const triggerOffset = window.innerWidth > 768 ? 85 : 65;
+      const triggerOffset = (window.innerWidth > 768 ? 85 : 65) + visualTop;
       if (rect.top <= triggerOffset) {
         filterDock.classList.add('is-fixed');
       } else {
@@ -661,6 +690,12 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
       }
     }
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    window.addEventListener('pageshow', handleScroll);
+    window.visualViewport?.addEventListener('resize', handleScroll);
+    window.visualViewport?.addEventListener('scroll', handleScroll);
+    searchInput.addEventListener('focus', handleScroll);
+    searchInput.addEventListener('blur', () => window.requestAnimationFrame(handleScroll));
 
     // === 客製化選單邏輯 ===
     const customSelect = document.getElementById('custom-series-select');
@@ -696,15 +731,14 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
       customSelect.classList.remove('is-open');
     });
 
-    // === 前端分頁與載入更多邏輯 ===
-    const searchInput = document.getElementById('filter-search');
+    // === 前端分批載入邏輯 ===
     const resetButton = document.getElementById('filter-reset');
     const cards = Array.from(document.querySelectorAll('.color-item'));
     const countDisplay = document.getElementById('count-number');
     const filterTextDisplay = document.getElementById('current-filter-text');
     const emptyState = document.getElementById('empty-state');
     
-    // 取得按鈕元素
+    // The original button remains a fallback when IntersectionObserver is unavailable.
     const loadMoreWrapper = document.getElementById('load-more-wrapper');
     const loadMoreBtn = document.getElementById('load-more-btn');
 
@@ -751,7 +785,7 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
       
       currentVisibleCount += nextBatch.length;
 
-      // 判斷是否還有剩餘未顯示的卡片，決定是否隱藏按鈕
+      // Move/hide the sentinel after each batch; no second-image source is assigned.
       if (currentVisibleCount >= matchedCards.length) {
         loadMoreWrapper.style.display = 'none';
       } else {
@@ -795,11 +829,26 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
       renderNextBatch();
     }
 
-    // 綁定「載入更多」點擊事件
+    // Reveal only the next 16 near the bottom, rather than rendering all colors.
+    if ('IntersectionObserver' in window) {
+      loadMoreWrapper.classList.add('is-automatic');
+      const moreObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting) || currentVisibleCount >= matchedCards.length) return;
+        // A pending callback from a previous search must not load an offscreen batch.
+        const rect = loadMoreWrapper.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 400 && rect.bottom >= -400) renderNextBatch();
+      }, { rootMargin: '400px 0px' });
+      moreObserver.observe(loadMoreWrapper);
+    }
     loadMoreBtn.addEventListener('click', renderNextBatch);
 
-    // 綁定搜尋與重置事件
-    searchInput.addEventListener('input', filterCards);
+    // Wait for a complete Chinese character instead of filtering unfinished Zhuyin.
+    let composing = false;
+    searchInput.addEventListener('compositionstart', () => { composing = true; });
+    searchInput.addEventListener('compositionend', () => { composing = false; filterCards(); });
+    searchInput.addEventListener('input', event => {
+      if (!composing && !event.isComposing) filterCards();
+    });
 
     resetButton.addEventListener('click', () => {
       searchInput.value = '';
@@ -812,6 +861,7 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
 
     // 初始載入
     filterCards();
+    handleScroll();
 
     // === 卡片輪播邏輯 ===
     cards.forEach(card => {

@@ -26,7 +26,7 @@ const catalog=await readFile('_site/pages/color-chart/index.html','utf8');
 assert.equal((catalog.match(/class="aks-card color-item"/g)||[]).length,399);
 assert.match(catalog,/data-srcset=/);
 assert.match(catalog,/const PAGE_SIZE = 16/);
-assert.match(catalog,/preflight: false/);
+assert.match(catalog,/preflight: true/);
 assert(catalog.indexOf('<script src="https://cdn.tailwindcss.com"')<catalog.indexOf('tailwind.config'));
 assert.equal((await readFile('_site/robots.txt','utf8')).trim(),'User-agent: *\nDisallow: /');
 const tracked=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);

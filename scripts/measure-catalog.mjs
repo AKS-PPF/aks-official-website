@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const [url, output, mode='measure'] = process.argv.slice(2);
 if(!url||!output)throw Error('Usage: node scripts/measure-catalog.mjs URL REPORT [smoke]');
 const origin=new URL(url).origin;
-if(!new URL(url).hostname.endsWith('.pages.dev'))throw Error('Only isolated pages.dev sites are allowed');
+if(!new URL(url).hostname.endsWith('.pages.dev')&&!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw Error('Only isolated pages.dev or local staging builds are allowed');
 const profile=await mkdtemp(join(tmpdir(),'aks-catalog-browser-'));
 const browser=spawn(process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
  '--headless=new','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-background-networking','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
@@ -40,9 +40,10 @@ try {
  if(mode==='smoke') {
   if(cars.length)throw Error('Car requested before interaction');
   report.visibleCards=await evaluate(`document.querySelectorAll('.color-item[style*="flex"]').length`);
-  // Scroll only vertically, then paginate and search: no second-image source may be assigned.
-  await evaluate(`window.scrollTo(0,document.body.scrollHeight)`);await sleep(500);
-  await evaluate(`document.getElementById('load-more-btn').click()`);await sleep(300);
+  report.searchFont=await evaluate(`getComputedStyle(document.getElementById('filter-search')).fontSize`);
+  report.carFirst=await evaluate(`(()=>{const all=[...document.querySelectorAll('.color-item')];const firstWithout=all.findIndex(c=>!c.querySelector('.aks-card-next'));return {count:all.filter(c=>c.querySelector('.aks-card-next')).length,grouped:firstWithout<0||all.slice(firstWithout).every(c=>!c.querySelector('.aks-card-next'))}})()`);
+  // Scroll alone must reveal the next batch without starting any car-photo request.
+  await evaluate(`window.scrollTo(0,document.body.scrollHeight)`);await sleep(800);
   report.afterMore=await evaluate(`document.querySelectorAll('.color-item[style*="flex"]').length`);
   report.beforeInteractionCars=[...requests.values()].filter(r=>/color-ppf-car-images|\/car-thumbnails\//.test(r.url)).length;
   await evaluate(`(()=>{let s=document.getElementById('filter-search');s.value='GTPU-0001';s.dispatchEvent(new Event('input',{bubbles:true}));})()`);await sleep(300);
@@ -63,7 +64,7 @@ try {
   await evaluate(`document.querySelector('.color-item').click()`);await sleep(2000);
   report.detail=await evaluate(`({url:location.href,originalImage:[...document.images].some(i=>i.currentSrc.includes('aks_colorppf_GTPU-0001.jpg'))})`);
   report.productionTraffic=[...requests.values()].filter(r=>/https?:\/\/(www\.)?aks-ppf\.com|google-analytics|googletagmanager|googleadservices|doubleclick/.test(r.url));
-  if(report.visibleCards!==16||report.afterMore!==32||report.searchCount!=='1'||report.beforeInteractionCars!==0||!report.afterSwipe.carLoaded||report.afterSwipeCars!==1||!report.detail.originalImage||report.productionTraffic.length||!report.catalogNav.startsWith(origin))throw Error('Smoke checks failed: '+JSON.stringify(report));
+  if(report.visibleCards!==16||report.afterMore!==32||report.searchFont!=='16px'||!report.carFirst.grouped||report.carFirst.count!==15||report.searchCount!=='1'||report.beforeInteractionCars!==0||!report.afterSwipe.carLoaded||report.afterSwipeCars!==1||!report.detail.originalImage||report.productionTraffic.length||!report.catalogNav.startsWith(origin))throw Error('Smoke checks failed: '+JSON.stringify(report));
  }
  await writeFile(output,JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify({imageRequests:report.imageRequests,imageTransferBytes:report.imageTransferBytes,carRequests:report.carRequests,colorRequests:report.colorRequests,scriptErrors:report.scriptErrors,smoke:mode==='smoke'?{visible:report.visibleCards,afterMore:report.afterMore,search:report.searchCount,beforeInteractionCars:report.beforeInteractionCars,afterSwipe:report.afterSwipe,flow:[report.home.url,report.catalogNav,report.detail.url]}:undefined}));
