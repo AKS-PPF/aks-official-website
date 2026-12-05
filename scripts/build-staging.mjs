@@ -18,6 +18,7 @@ try {
       if (!/\.(html|xml|json|webmanifest)$/.test(entry.name)) continue;
       let text = await readFile(path, 'utf8');
       // Existing article links and structured data may contain hardcoded production URLs.
+      text = text.replace(/((?:href|action)=["'])https?:\/\/(?:www\.)?aks-ppf\.com(?=[/"'])/g, '$1');
       text = text.replace(/https?:\/\/(?:www\.)?aks-ppf\.com(?=[/"'\s<]|$)/g, origin.origin);
       if (entry.name.endsWith('.html')) {
         if (/googletagmanager\.com\/gtag|gtag\(['"](?:config|event)/.test(text)) throw new Error(`Tracking leaked into ${path}`);

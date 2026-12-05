@@ -35,7 +35,7 @@ async function prepare(code) {
   const hash = createHash('sha256').update(bytes).digest('hex');
   const meta = await sharp(bytes, { limitInputPixels: 40e6, failOn: 'error' }).metadata();
   if (meta.format !== 'jpeg' || !meta.width || !meta.height) throw new Error('Invalid original JPEG');
-  const folder = `assets/color-thumbnails/${code}/${hash.slice(0,16)}-v1`;
+  const folder = `assets/color-thumbnails/${code}/${hash.slice(0,16)}-v2`;
   await mkdir(folder, { recursive: true });
   const images = [];
   for (const width of widths.filter(w=>w<=meta.width)) {

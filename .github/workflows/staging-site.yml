@@ -1,13 +1,13 @@
 name: Staging site
 on:
   push:
-    branches: [staging, 'codex/**', 'feat/**']
+    branches: [staging]
   pull_request:
     branches: [staging]
 permissions:
   contents: read
 concurrency:
-  group: staging-site-${{ github.ref }}
+  group: staging-site-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   build:

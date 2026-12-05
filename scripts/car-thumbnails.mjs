@@ -13,7 +13,7 @@ for(const name of (await readdir('_colors')).filter(f=>f.endsWith('.md')).sort()
  if(!response.ok){missing.push({code,source:original,status:response.status});continue;}
  const bytes=Buffer.from(await response.arrayBuffer()), hash=createHash('sha256').update(bytes).digest('hex');
  const metadata=await sharp(bytes,{limitInputPixels:40e6}).metadata();
- const folder=`assets/car-thumbnails/${code}/${hash.slice(0,16)}-v1`;await mkdir(folder,{recursive:true});
+ const folder=`assets/car-thumbnails/${code}/${hash.slice(0,16)}-v2`;await mkdir(folder,{recursive:true});
  const images=[];
  for(const width of [320,640,960].filter(w=>w<=metadata.width)) {
   const path=`${folder}/${width}.webp`;
