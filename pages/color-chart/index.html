@@ -201,9 +201,11 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     cursor: text;
   }
 
-  .aks-input:hover,
-  .aks-custom-select:hover {
-    background: rgba(255, 255, 255, 0.07);
+  @media (hover: hover) and (pointer: fine) {
+    .aks-input:hover,
+    .aks-custom-select:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
   }
 
   .aks-input:focus {
@@ -281,9 +283,11 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     white-space: nowrap;
   }
 
-  .aks-options-list li:hover {
-    background: var(--primary);
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .aks-options-list li:hover {
+      background: var(--primary);
+      color: #fff;
+    }
   }
 
   .aks-options-list li.selected {
@@ -306,10 +310,12 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .aks-reset-btn:hover {
-    background: #e02431;
-    transform: rotate(180deg);
-    box-shadow: 0 0 20px rgba(200, 31, 42, 0.4);
+  @media (hover: hover) and (pointer: fine) {
+    .aks-reset-btn:hover {
+      background: #e02431;
+      transform: rotate(180deg);
+      box-shadow: 0 0 20px rgba(200, 31, 42, 0.4);
+    }
   }
 
   /* ====== 狀態列 ====== */
@@ -349,10 +355,13 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .aks-card:hover {
-    transform: translateY(-10px);
-    border-color: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  /* Touch browsers may retain :hover after a swipe. Only a mouse gets hover effects. */
+  @media (hover: hover) and (pointer: fine) {
+    .aks-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    }
   }
 
   .aks-thumb-wrapper {
@@ -368,6 +377,8 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     width: 100%;
     height: 100%;
     overflow-x: auto;
+    /* Stop the last slide rubber-banding into an empty strip; keep vertical page scrolling. */
+    overscroll-behavior-x: none;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -404,13 +415,17 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     transition: all 0.3s ease;
     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
-  .aks-card-nav:hover {
-    background: #fff;
-    transform: translateY(-50%) scale(1.1);
+  @media (hover: hover) and (pointer: fine) {
+    .aks-card-nav:hover {
+      background: #fff;
+      transform: translateY(-50%) scale(1.1);
+    }
   }
   .aks-card-prev { left: 8px; }
   .aks-card-next { right: 8px; }
-  .aks-card:hover .aks-card-nav { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .aks-card:hover .aks-card-nav { opacity: 1; }
+  }
 
   .aks-card-dots {
     position: absolute;
@@ -508,12 +523,14 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
-  .aks-load-more-btn:hover {
-    background: rgba(255, 255, 255, 0.05); /* 稍微提亮玻璃背景 */
-    border-color: var(--primary); /* 邊框亮起品牌紅 */
-    color: #fff;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(200, 31, 42, 0.3); /* 增加紅色環境光暈 */
-    transform: translateY(-2px);
+  @media (hover: hover) and (pointer: fine) {
+    .aks-load-more-btn:hover {
+      background: rgba(255, 255, 255, 0.05); /* 稍微提亮玻璃背景 */
+      border-color: var(--primary); /* 邊框亮起品牌紅 */
+      color: #fff;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(200, 31, 42, 0.3); /* 增加紅色環境光暈 */
+      transform: translateY(-2px);
+    }
   }
 
   /* ====== RWD 手機版 ====== */
