@@ -375,6 +375,10 @@ description: "AKS PPF 線上色卡系統，收錄超過 400 款改色犀牛皮�
   .aks-card-gallery {
     display: flex;
     width: 100%;
+    /* Keep slide width and the integer scroll limit aligned. A 164.5px gallery
+       otherwise stops at 164px and leaves 0.5px of the previous white card visible.
+       The existing wrapper clips the subpixel surplus without changing the grid. */
+    width: round(up, 100%, 1px);
     height: 100%;
     overflow-x: auto;
     /* Stop the last slide rubber-banding into an empty strip; keep vertical page scrolling. */
