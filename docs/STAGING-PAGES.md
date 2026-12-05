@@ -35,6 +35,12 @@ Cloudflare 本專案的「production branch」欄位是 staging，只表示 page
 - 圖片／字型仍可讀取原公開資源；未修改共享圖片 Repository。
 - HTML 重驗快取；來源 Hash 命名的縮圖可以 immutable cache。
 
+## 與正式站的樣式一致性
+
+- 共用版型明確啟用 Tailwind Preflight，對齊正式站目前實際生效的基礎樣式。正式站舊碼在 CDN 載入前設定 `preflight: false`，該設定沒有生效；不能只照抄這個值而改變重置樣式。
+- 手機搜尋框沿用 AI 工作台的 16px 輸入字級，保留雙指縮放；鍵盤只校正固定搜尋列的可視位置，不改變官網整頁高度。
+- 注音組字完成後才套用搜尋，避免輸入中的注音被當成色名。
+
 ## 色卡圖片
 
 - 399 色沿用 Jekyll `_colors`。389 色已有 JPG；缺圖 10 色保留卡片尺寸、色名與詳情連結，不偽造圖片。
@@ -44,11 +50,13 @@ Cloudflare 本專案的「production branch」欄位是 staging，只表示 page
 - `_data/*_thumbnails.json` 記錄來源與輸出 SHA-256。`npm run thumbnails` 可以重建，來源暫存在被忽略的 `.cache`；不提交原圖副本。
 - 單色詳情頁繼續原圖。列表初次只設定第一張，實車圖只在箭頭或水平觸控時設定。
 - 每張圖片載入錯誤最多重試一次；最終失敗隱藏破圖圖示，保留位置、色名與連結。搜尋與分頁不重設重試次數。
+- 接近列表底部自動顯示下一批 16 張；不支援 IntersectionObserver 時才保留「載入更多」按鈕。自動分批不會載入第二張實車圖。
+- 建置時將 `_data/car_thumbnails.json` 已驗證的實車圖色號排在前面，兩組各自保留原順序。新增實車照時需同步更新縮圖資料；瀏覽器不額外探測圖片是否存在。
 
 ## 最小驗收
 
 CI：完整 Jekyll Build、所有縮圖 Hash、399 色、noindex、正式追蹤隔離、秘密字串檢查；Artifact `staging-jekyll-<SHA>` 保留 7 天。
 
-`node scripts/measure-catalog.mjs URL REPORT [smoke]`：390×844、DPR 3、停用瀏覽器快取、15 秒。這是桌面 Chromium 手機視窗量測，不冒稱 iPhone 真機。部署後的 smoke 同時確認初載實車圖為 0、16→32 張、搜尋、實際橫滑及首頁→色卡→單色頁。
+`node scripts/measure-catalog.mjs URL REPORT [smoke]`：390×844、DPR 3、停用瀏覽器快取、15 秒。接受 pages.dev 或本機 staging Build。這是桌面 Chromium 手機視窗量測，不冒稱 iPhone 真機。smoke 同時確認初載實車圖為 0、捲動自動 16→32 張、16px 搜尋字級、實車圖排序、搜尋、實際橫滑及首頁→色卡→單色頁。
 
-iPhone Safari 人工驗收：開色卡總頁，查看雙欄比例與清晰度；上下滑動、搜尋色號及系列、載入更多；橫滑 GTPU-0001 卡片，確認實車圖才出現；點入單色頁查看原圖，再返回列表。
+iPhone Safari 人工驗收：比較首頁按鈕框線及主視覺位置；開色卡總頁，查看雙欄比例與清晰度；開關搜尋鍵盤、輸入中文、切換系列、下滑自動接續；橫滑 GTPU-0001 卡片，確認實車圖才出現；點入單色頁查看原圖，再返回列表。
