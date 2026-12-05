@@ -330,6 +330,7 @@ const strings = Object.freeze({
   "ui316": "開啟系統分享",
   "ui317": "下載 PNG 檔案",
   "ui318": "膜色分類",
+  "ui319": "暫時無法連上工作台，請再試一次。",
 });
 export function workbenchLocale(locale = 'zh-TW') {
   // en/ja require approved translations before activation; no runtime language guessing.
