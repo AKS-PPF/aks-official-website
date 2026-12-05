@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title | default: "AKS PPF 艾鎧斯車漆保護膜" }}</title>
     <link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+    {% if site.staging %}
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'; frame-src 'none'">
+    {% else %}
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18154611277"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -13,6 +18,7 @@
 
   gtag('config', 'AW-18154611277');
 </script>
+    {% endif %}
     <meta property="og:title" content="{% if page.title %}{{ page.title }} | {% endif %}{{ site.title | default: 'AKS PPF' }}">
     <meta property="og:description" content="{{ page.description | default: 'AKS PPF 艾鎧斯車漆保護膜，專注研發適合台灣氣候的亮面、消光、改色犀牛皮及天窗隔熱膜等全方位愛車防護解決方案。' }}">
     
@@ -34,8 +40,8 @@
 
     <link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">
 
-    <script>tailwind.config = { corePlugins: { preflight: false } }</script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { corePlugins: { preflight: false } }</script>
     
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -359,6 +365,6 @@
         });
     </script>
     
-    {% include google-ads-tracking.html %}
+    {% unless site.staging %}{% include google-ads-tracking.html %}{% endunless %}
 </body>
 </html>
