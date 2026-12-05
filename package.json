@@ -1,0 +1,12 @@
+{
+  "name": "aks-official-website-staging",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:staging": "node scripts/build-staging.mjs",
+    "thumbnails": "node scripts/color-thumbnails.mjs && node scripts/car-thumbnails.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
+  }
+}

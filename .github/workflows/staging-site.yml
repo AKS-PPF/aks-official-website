@@ -1,0 +1,35 @@
+name: Staging site
+on:
+  push:
+    branches: [staging, 'codex/**', 'feat/**']
+  pull_request:
+    branches: [staging]
+permissions:
+  contents: read
+concurrency:
+  group: staging-site-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: npm ci --ignore-scripts
+      - run: npm run build:staging
+        env:
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+      - run: node scripts/verify-staging.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-jekyll-${{ github.sha }}
+          path: _site/
+          retention-days: 7
+      - run: echo "Verified full Jekyll staging build for $GITHUB_SHA; no deployment secrets used." >> "$GITHUB_STEP_SUMMARY"
