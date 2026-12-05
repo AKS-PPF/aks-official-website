@@ -16,8 +16,26 @@
 .ai-integrated-page.ai-workbench-active .aks-header { background:#050505; }
 .header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
 .header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%);visibility:hidden; }
-#ai-workbench #inline-confirmation { grid-template-columns:minmax(0,1fr);position:static;padding:0;margin:12px 0 0; }
-#ai-workbench #inline-confirmation[hidden] { display:none; }
+#ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell) > * {
+  visibility:hidden;
+}
+#ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell)::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  animation:aks-entry-pulse 1.4s ease-in-out infinite alternate;
+}
+#ai-workbench [data-entry-loading] .stage::after {
+  background:linear-gradient(110deg, #1a1a1a 25%, #292929 50%, #1a1a1a 75%);
+}
+#ai-workbench [data-entry-loading] .color-scroll-shell::after {
+  background:radial-gradient(circle at 50% 32px, #303030 0 24px, transparent 25px) 0 0 / 25% 108px;
+}
+@keyframes aks-entry-pulse { to { opacity:.5; } }
+@media (prefers-reduced-motion:reduce) {
+  #ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell)::after { animation:none; }
+}
 #ai-workbench dialog { margin:auto; }
 @media (min-width:992px) {
   .ai-integrated-page { --aks-native-header-height:85px; }

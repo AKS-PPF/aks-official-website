@@ -100,15 +100,15 @@ function controls() {
   $('catalog-refresh').disabled = busy || hasPendingSubmission() || sessionBlocked;
   $('compare-open').disabled = comparisonPending || comparisonIds.size < 2 || comparisonIds.size > 3;
   renderCarousel();
-  notifyIntegration('state', { hasUpload: Boolean(upload), selectedColorId: selected?.id || null,
-    canGenerate: !$('generate').disabled, busy });
 }
 function invalidateCloudSession(code) {
   if (!adapter.cloud) return;
   sessionReady = false; sessionContext++; resetTimeContext('session-revalidation-required');
   cancelPhotoPreparation(); clearPhoto(); recentPhotos = []; renderRecent();
   busy = true;
-  $('session-actions').hidden = false;
+  // A first visit can receive a 401 before the anonymous session is created.
+  // Keep recovery controls hidden until initialization settles.
+  $('session-actions').hidden = $('workbench').hasAttribute('data-entry-loading');
   $('session-create').hidden = code !== 'unauthorized' || hasPendingSubmission();
   $('session-message').textContent = hasPendingSubmission()
     ? ui.text('ui017')
@@ -236,7 +236,7 @@ function apiErrorMessage(code, fallback = ui.text('ui036')) {
     'rate-limited': ui.text('ui046'),
     'confirmation-invalid': ui.text('ui047'),
     'real-confirmation-disabled': ui.text('ui048'),
-    unauthorized: ui.text('ui049'),
+    unauthorized: hasPendingSubmission() ? ui.text('ui049') : ui.text('ui319'),
     'staging-access-required': ui.text('ui050'),
     'origin-rejected': ui.text('ui051') })[code] || fallback;
 }
@@ -1274,6 +1274,9 @@ $('generate').onclick = async () => {
 async function initializeWorkbench({ createSession = false, resume = false } = {}) {
 if (initializing) return;
 initializing = true; $('session-check').disabled = true; $('session-create').disabled = true;
+$('workbench').setAttribute('data-entry-loading', '');
+$('session-actions').hidden = true;
+setPhase('loading', ui.text('ui263'));
 const serial = ++initializationSerial;
 try {
   adapter = createApiAdapter(configuredAdapter);
@@ -1330,7 +1333,6 @@ try {
     openDialog: dialogs.open, closeDialog: dialogs.close });
   initialPickerCreated = true;
   renderSelectedColor();
-  photoReady();
   state = JSON.parse(localStorage.getItem(STORAGE) || '{}');
   const claim = new URLSearchParams(location.hash.slice(1)).get('claim');
   if (claim) {
@@ -1340,6 +1342,8 @@ try {
     state = { uploadId: imported.uploadId, colorId: selected.id }; persist();
   }
   const photos = await recent();
+  $('workbench').removeAttribute('data-entry-loading');
+  photoReady();
   const active = photos.activeJobs?.find(job => job.requestId === state.requestId)
     || ((!adapter.cloud || !state.requestId) ? photos.activeJobs?.[0] : null);
   if (active) {
@@ -1364,6 +1368,7 @@ try {
   notifyIntegration('ready', { selectedColorId: selected.id });
 } catch (error) {
   if (serial !== initializationSerial) return;
+  $('workbench').removeAttribute('data-entry-loading');
   showProblem(error.message);
   if (adapter.cloud) {
     sessionReady = false; resetTimeContext('session-revalidation-required'); $('session-actions').hidden = false;

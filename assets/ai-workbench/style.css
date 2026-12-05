@@ -534,7 +534,7 @@ dialog p {
   font-size:11px;
   margin-top:22px}
 .recent-dialog {
-  background:#303030;
+  background:#050505;
   padding:26px 22px}
 .recent-list {
   display:grid;
@@ -800,9 +800,9 @@ dialog p {
 .aks-workbench .stage {height:auto;aspect-ratio:382/250;max-height:33dvh;border-radius:10px;}
 .aks-workbench #preview {touch-action:pan-y pinch-zoom;cursor:zoom-in;}
 .aks-workbench .upload-empty {padding:12px;}
-.aks-workbench .upload-icon {width:35px;height:35px;}
+.aks-workbench .upload-icon {display:block;width:35px;height:35px;margin-inline:auto;}
 .aks-workbench .upload-empty h1 {font-family:inherit;font-size:18px;font-weight:500;margin:12px 0 20px;}
-.aks-workbench #choose {width:120px;min-height:35px;border:1px solid #fff3;border-radius:6px;font-size:12px;padding:6px 12px;}
+.aks-workbench #choose {width:120px;min-height:35px;border:1px solid #fff3;border-radius:6px;font-size:14px;letter-spacing:.07em;padding:6px 12px;}
 /* Official color-page visuals; only the workbench owns these controls. */
 .aks-workbench .carousel-arrow {position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.4);border:none;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color 0.3s ease-in-out;}
 .aks-workbench .carousel-arrow img {width:30px;height:30px;}
@@ -870,7 +870,7 @@ dialog p {
 .aks-workbench .recent-photo img {width:120px;max-width:40%;height:80px;background:#666;flex-shrink:0;border-radius:5px;}
 .aks-workbench .recent-photo span {gap:7px;font-size:12px;min-width:0;}
 .aks-workbench .recent-photo small {font-size:12px;line-height:1.5;}
-.aks-workbench #recent-upload {display:block;margin:20px auto 0;min-width:120px;min-height:35px;padding:6px;font-size:15px;border-radius:6px;}
+.aks-workbench #recent-upload {display:block;margin:20px auto 0;min-width:105px;min-height:35px;padding:6px;font-size:14px;letter-spacing:.07em;border-radius:6px;}
 .aks-workbench #problem-dialog {min-height:240px;padding:40px 30px 25px;}
 .aks-workbench #problem-title {display:flex;align-items:center;gap:10px;color:var(--red);font-size:18px;font-weight:700;margin:0 0 22px;}
 .aks-workbench #problem-title img {width:30px;height:30px;}
@@ -907,7 +907,8 @@ dialog p {
 .search-keyboard .aks-workbench .workspace {gap:10px;}
 .search-keyboard .aks-workbench .preview-heading {height:30px;}
 @media (max-width:759px) {
-  .aks-workbench .photo-toolbar button:not(.icon-button) {min-width:92px;min-height:32px;padding:4px 8px;}
+  .aks-workbench .photo-toolbar button:not(.icon-button),
+  .aks-workbench #recent-upload {min-width:92px;min-height:32px;padding:4px 8px;}
 }
 @media (max-height:650px) and (max-width:991px) {
   .aks-workbench .stage {max-height:29dvh;}
