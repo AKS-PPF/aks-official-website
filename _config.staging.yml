@@ -1,0 +1,18 @@
+# Only the independent Cloudflare Pages build uses this override.
+staging: true
+url: https://aks-official-staging.pages.dev
+baseurl: ''
+exclude:
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - README.md
+  - scripts
+  - docs
+  - package.json
+  - package-lock.json
+  - master_colors.csv
+  - generate_md.py
+  - .cache

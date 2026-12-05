@@ -1,0 +1,64 @@
+{
+  "sourceCommit": "38c88527bbb22c20224d1a0713d4808a1c796279",
+  "widths": [
+    320,
+    640,
+    960
+  ],
+  "format": "webp",
+  "quality": 90,
+  "resize": "proportional, no crop, no enlargement, sRGB",
+  "published": 389,
+  "missing": [
+    {
+      "code": "GTPU-0096",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0096.jpg"
+    },
+    {
+      "code": "GTPU-0107",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0107.jpg"
+    },
+    {
+      "code": "GTPU-0307",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0307.jpg"
+    },
+    {
+      "code": "GTPU-0360",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0360.jpg"
+    },
+    {
+      "code": "GTPU-0374",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0374.jpg"
+    },
+    {
+      "code": "GTPU-0378",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0378.jpg"
+    },
+    {
+      "code": "GTPU-0394",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0394.jpg"
+    },
+    {
+      "code": "GTPU-0423",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0423.jpg"
+    },
+    {
+      "code": "GTPU-0472",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0472.jpg"
+    },
+    {
+      "code": "GTPU-0481",
+      "reason": "source-404",
+      "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-images/38c88527bbb22c20224d1a0713d4808a1c796279/aks_colorppf_GTPU-0481.jpg"
+    }
+  ]
+}
