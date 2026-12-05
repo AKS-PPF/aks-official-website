@@ -1,0 +1,42 @@
+{% assign ai_hero = site.data.car_thumbnails['GTPU-0005'] %}
+<section id="ai-start" aria-labelledby="ai-start-title">
+  <div class="ai-start-hero">
+    <div class="ai-start-hero-media" aria-hidden="true">
+      <img data-start-src="{{ ai_hero.images.last.path | relative_url }}"
+        data-start-srcset="{% for image in ai_hero.images %}{{ image.path | relative_url }} {{ image.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+        sizes="(min-width: 992px) 65vw, 100vw" width="960" height="960" alt=""
+        decoding="async" fetchpriority="high">
+    </div>
+    <div class="ai-start-hero-content">
+      <p class="ai-start-eyebrow">AKS · AI COLOR PREVIEW</p>
+      <h1 id="ai-start-title">看看你的車，<br>換個顏色<br class="ai-start-mobile-break">會是什麼樣子</h1>
+      <p class="ai-start-description">上傳愛車照片，挑選喜歡的膜色。<br>讓下一個樣貌，先出現在眼前。</p>
+      <button id="ai-start-button" type="button">開始實車換色<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+
+  <section class="ai-start-examples" aria-labelledby="ai-start-examples-title">
+    <div class="ai-start-section-intro" data-start-reveal>
+      <p class="ai-start-eyebrow">A DIFFERENT EXPRESSION</p>
+      <h2 id="ai-start-examples-title">熟悉的輪廓，不一樣的個性。</h2>
+      <p>從柔和珠光到沉穩金屬，看看 AKS 膜色的實車表現。</p>
+    </div>
+    <div class="ai-start-example-grid">
+      {% assign ai_example_codes = 'GTPU-0001,GTPU-0051,GTPU-0052' | split: ',' %}
+      {% for code in ai_example_codes %}
+      {% assign example = site.data.car_thumbnails[code] %}
+      {% assign example_color = site.colors | where: 'code', code | first %}
+      <figure class="ai-start-example" data-start-reveal>
+        <div class="ai-start-example-media">
+          <img data-start-src="{{ example.images.first.path | relative_url }}"
+            data-start-srcset="{% for image in example.images %}{{ image.path | relative_url }} {{ image.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+            sizes="(min-width: 992px) 30vw, (min-width: 640px) 44vw, 88vw"
+            width="960" height="960" loading="lazy" decoding="async"
+            alt="{{ example_color.title_zh | escape }}實車完工照">
+        </div>
+        <figcaption><span>{{ example_color.title_zh }}</span><small>{{ code }}</small></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+</section>

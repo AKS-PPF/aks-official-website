@@ -1,0 +1,24 @@
+/* Shell integration only; the pinned workbench owns its internal typography. */
+.ai-integrated-page { --aks-native-header-height:68px; --aks-active-header-height:var(--aks-native-header-height); }
+.ai-integrated-page > main { padding-top:var(--aks-native-header-height)!important; }
+.ai-integrated-page #ai-workbench {
+  top:calc(var(--visual-top, 0px) + var(--aks-active-header-height));
+  height:calc(var(--workbench-height, 100dvh) - var(--aks-active-header-height));
+  padding-top:0;
+  font-family:'AKSWorkbenchMontserrat','PingFang TC','Helvetica Neue','Microsoft JhengHei',sans-serif;
+  line-height:normal;
+  z-index:1;
+}
+.ai-integrated-page #ai-workbench[hidden] { display:none!important; }
+.ai-integrated-page.ai-workbench-active { height:100dvh;overflow:hidden; }
+.ai-integrated-page.ai-workbench-active > main { padding-top:0!important; }
+.ai-integrated-page.ai-workbench-active > footer { display:none; }
+.ai-integrated-page.ai-workbench-active .aks-header { background:#050505; }
+.header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
+.header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%);visibility:hidden; }
+#ai-workbench #inline-confirmation { grid-template-columns:minmax(0,1fr);position:static;padding:0;margin:12px 0 0; }
+#ai-workbench #inline-confirmation[hidden] { display:none; }
+#ai-workbench dialog { margin:auto; }
+@media (min-width:992px) {
+  .ai-integrated-page { --aks-native-header-height:85px; }
+}

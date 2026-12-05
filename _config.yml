@@ -37,6 +37,10 @@ exclude:
   - vendor/gems/
   - vendor/ruby/
   - README.md
+  - scripts
+  - docs
+  - package.json
+  - package-lock.json
 
 # 6. 外掛設定
 plugins:
