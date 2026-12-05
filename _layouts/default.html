@@ -126,7 +126,7 @@
     {% include schema.html %}
 </head>
 
-<body class="flex flex-col min-h-screen layout-{{ page.layout | default: 'default' }}">
+<body class="flex flex-col min-h-screen layout-{{ page.layout | default: 'default' }}{% if page.ai_workbench %} ai-integrated-page{% endif %}">
     
     <header class="aks-header aks-font-clean">
         <button class="aks-mobile-toggle">
