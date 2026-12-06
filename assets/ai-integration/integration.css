@@ -14,8 +14,20 @@
 .ai-integrated-page.ai-workbench-active > main { padding-top:0!important; }
 .ai-integrated-page.ai-workbench-active > footer { display:none; }
 .ai-integrated-page.ai-workbench-active .aks-header { background:#050505; }
-.header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
-.header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%);visibility:hidden; }
+@media (max-width:991.98px) {
+  .ai-integrated-page.ai-workbench-active { --aks-header-slide:280ms ease-in-out; }
+  .ai-integrated-page.ai-workbench-active .aks-header { transition:transform var(--aks-header-slide); }
+  .ai-integrated-page.ai-workbench-active #ai-workbench {
+    /* Animate the header space independently of keyboard and viewport resizing. */
+    box-sizing:border-box;
+    top:var(--visual-top, 0px);
+    height:var(--workbench-height, 100dvh);
+    padding-top:var(--aks-active-header-height);
+    transition:padding-top var(--aks-header-slide);
+  }
+  .header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
+  .header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%); }
+}
 #ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell) > * {
   visibility:hidden;
 }
@@ -34,6 +46,7 @@
 }
 @keyframes aks-entry-pulse { to { opacity:.5; } }
 @media (prefers-reduced-motion:reduce) {
+  .ai-integrated-page.ai-workbench-active { --aks-header-slide:0s; }
   #ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell)::after { animation:none; }
 }
 #ai-workbench dialog { margin:auto; }
