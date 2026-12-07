@@ -10,11 +10,14 @@ import { wireLightboxGestures } from './lightbox-gestures.js';
 import { workbenchLocale } from './workbench-locale.js';
 import { createDialogUI } from './dialog-ui.js';
 import { createResultShare } from './result-share.js';
+import { createGenerationProgress } from './generation-progress.js';
 const ui = workbenchLocale();
 document.documentElement.lang = ui.language;
 ui.apply(document);
 
 const $ = id => document.getElementById(id);
+const generationProgress = createGenerationProgress($('generation-progress'), $('generation-percent'));
+window.addEventListener('offline', () => generationProgress.stop());
 const dialogs = createDialogUI({ document });
 const configuredAdapter = document.documentElement.getAttribute('data-api-adapter') || 'local';
 const integratedWorkbench = document.documentElement.getAttribute('data-workbench-integration') === 'jekyll';
@@ -38,7 +41,10 @@ const familyStore = createFamilyStore({ clock: serverClock }), purgedFamilies = 
 let clockContext = 0, sessionContext = 0;
 let pendingShare = null;
 const resultShare = createResultShare({ fetchResult: assetFetch, isCurrent: shareContextCurrent });
-function resetTimeContext(reason) { clockContext++; serverClock.invalidate(reason); clearPreparedShare(); }
+function resetTimeContext(reason) {
+  clockContext++; serverClock.invalidate(reason); clearPreparedShare();
+  if (reason === 'session-revalidation-required') closeLightbox({ restoreFocus: false });
+}
 let familyRefreshSerial = 0, familyRefreshController = null;
 let historyJobs = new Map(), comparisonIds = new Set(), comparing = false, comparisonPending = false;
 let historyRequest = 0, comparisonRequest = 0, comparisonIndex = 0;
@@ -64,6 +70,7 @@ $('problem-dialog').onclose = () => dialogs.focus(errorFocus);
 function status(text) { $('status').textContent = text; if (['failed', 'unknown'].includes(phase)) showProblem(text); }
 function setPhase(next, title, tone = 'neutral') {
   phase = next;
+  if (['failed', 'unknown'].includes(next)) generationProgress.stop();
   $('workbench').setAttribute('data-state', next);
   $('workbench').setAttribute('aria-busy', String(['loading', 'preparing', 'uploading', 'saving', 'confirming', 'processing'].includes(next)));
   $('task-state').setAttribute('data-tone', tone);
@@ -370,19 +377,20 @@ function focusPreview() {
   } catch { /* The selected result remains usable even without safe scrolling. */ }
 }
 async function measureDisplay(job) {
-  if (measured.has(job.id)) return;
+  const needsMeasurement = !measured.has(job.id);
   measured.add(job.id);
   const revision = photoRevision;
   $('result-load-state').hidden = false; $('result-load-state').textContent = ui.text('ui082');
   const displayStarted = performance.now();
   try {
     await $('preview').decode();
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (new URL($('preview').currentSrc).pathname !== job.resultUrl) throw new Error('Preview changed');
-    if (photoRevision === revision && currentResult?.id === job.id) { $('result-load-state').hidden = true; $('processing').hidden = true; }
+    if (photoRevision !== revision || currentResult?.id !== job.id || !availableResult(job)) throw new Error('Preview changed');
+    generationProgress.complete(job);
+    $('result-load-state').hidden = true; $('processing').hidden = true;
     const now = performance.now(), samePage = state.pageId === pageId;
     const fresh = generationRequestId === job.requestId;
-    if (!adapter.capabilities.timing) return;
+    if (!needsMeasurement || !adapter.capabilities.timing) return;
     await post(`/api/jobs/${job.id}/timing`, {
       uploadRoundTripMs: samePage ? state.uploadRoundTripMs ?? null : null,
       displayMs: now - displayStarted,
@@ -551,10 +559,7 @@ async function decodeLightboxImage(image, signal) {
     image.decode().then(finish, finish);
   });
 }
-function releaseLightboxBorrow({ discard = false } = {}) {
-  const session = lightbox, borrowed = session?.borrowedImage;
-  if (!borrowed) return;
-  session.borrowedImage = null;
+function restoreLightboxBorrow(session, borrowed, { discard = false } = {}) {
   const { image, placeholder, onclick, onkeydown, jobId } = borrowed;
   const permitted = !discard && session.context === sessionContext && session.revision === photoRevision && session.uploadId === upload?.id
     && (!adapter.cloud || sessionReady) && familyStore.read(session.uploadId).canView
@@ -564,8 +569,39 @@ function releaseLightboxBorrow({ discard = false } = {}) {
   if (placeholder.isConnected) placeholder.replaceWith(image);
   else { image.removeAttribute('src'); image.remove(); }
 }
+function releaseLightboxBorrow({ discard = false } = {}) {
+  const session = lightbox, borrowed = session?.borrowedImage;
+  if (!borrowed) return;
+  session.borrowedImage = null;
+  // Restore a borrowed preview node to its existing place between slides. Keep
+  // its decoded pixels and the viewer's reference; other controls still use it.
+  restoreLightboxBorrow(session, borrowed, { discard });
+  if (session.originalImage?.borrowed === borrowed) session.originalImage.borrowed = null;
+}
+function parkLightboxOriginal(session = lightbox) {
+  const original = session?.originalImage;
+  if (!original?.url || original.image !== $('lightbox-image')) return;
+  const empty = document.createElement('img'); empty.id = 'lightbox-image'; empty.hidden = true;
+  original.image.replaceWith(empty);
+}
+function releaseLightboxOriginal(session = lightbox, { discard = false } = {}) {
+  const original = session?.originalImage;
+  if (!original) return;
+  original.disposed = true; original.controller?.abort();
+  parkLightboxOriginal(session);
+  if (original.borrowed) {
+    if (session.borrowedImage === original.borrowed) session.borrowedImage = null;
+    restoreLightboxBorrow(session, original.borrowed, { discard });
+    original.borrowed = null;
+  } else if (original.url) {
+    original.image?.removeAttribute('src'); original.image?.remove();
+  }
+  if (original.url) URL.revokeObjectURL(original.url);
+  original.image = null; original.url = null; session.originalImage = null;
+}
 function borrowLightboxImage(image, jobId = null) {
   releaseLightboxBorrow();
+  parkLightboxOriginal();
   const placeholder = document.createElement('span'), rect = image.getBoundingClientRect();
   placeholder.setAttribute('aria-hidden', 'true');
   placeholder.style.setProperty('display', 'block');
@@ -581,7 +617,7 @@ function borrowLightboxImage(image, jobId = null) {
   $('lightbox-media').append(image);
 }
 function showLightboxJob(job) {
-  lightbox.job = job; lightbox.loading = false; $('result-lightbox').setAttribute('data-job-id', job.id);
+  lightbox.job = job; lightbox.displayedId = job.id; lightbox.loading = false; $('result-lightbox').setAttribute('data-job-id', job.id);
   $('lightbox-title').textContent = job.colorName || ui.text('ui081'); $('lightbox-code').textContent = job.colorId || ui.text('ui080');
   $('lightbox-mode').textContent = job.mode === 'real' ? ui.text('ui089') : ui.text('ui090');
   $('lightbox-job').textContent = jobLabel(job); $('lightbox-message').textContent = '';
@@ -594,11 +630,13 @@ function clearLightboxImage({ discardBorrowed = false } = {}) {
   resetFeedback();
   clearLightboxPending();
   releaseLightboxBorrow({ discard: discardBorrowed });
+  releaseLightboxOriginal(lightbox, { discard: discardBorrowed });
   $('lightbox-image').hidden = true; $('lightbox-image').removeAttribute('src');
   $('lightbox-image').alt = '';
   $('lightbox-download').disabled = true; $('result-lightbox').removeAttribute('data-job-id');
   if (lightbox?.imageUrl) { URL.revokeObjectURL(lightbox.imageUrl); lightbox.imageUrl = null; }
   if (lightbox) lightbox.job = null;
+  if (lightbox) lightbox.displayedId = null;
   if (lightbox) lightbox.loading = false;
   $('lightbox-media').setAttribute('aria-busy', 'false');
 }
@@ -608,7 +646,7 @@ function clearLightboxPending(session = lightbox) {
   URL.revokeObjectURL(session.pendingImage.url); session.pendingImage = null;
 }
 function lightboxNavigation() {
-  const ids = lightboxIds(), displayed = lightbox?.job?.id || lightbox?.requestedId, index = ids.indexOf(displayed);
+  const ids = lightboxIds(), displayed = lightbox?.displayedId, index = ids.indexOf(displayed);
   $('lightbox-position').textContent = ids.length ? `${index >= 0 ? index + 1 : '—'} / ${ids.length}` : ui.text('ui105');
   $('lightbox-dots').replaceChildren(); $('lightbox-dots').hidden = ids.length <= 1 || Boolean(feedbackView?.formOpen);
   if (ids.length > 1) for (const id of ids) {
@@ -672,7 +710,7 @@ async function loadLightbox(id) {
   const current = () => lightbox === session && session.sequence === sequence && session.revision === photoRevision && session.uploadId === upload?.id && lightboxIds(session).includes(id);
   session.requestedId = id; session.downloading = false; session.loading = true; clearLightboxPending(session);
   $('result-lightbox').setAttribute('data-view', id === 'original' ? 'original' : 'image');
-  if (id === 'original') return loadLightboxOriginal(session, signal, current);
+  if (id === 'original') return loadLightboxOriginal(session, current);
   const candidate = historyJobs.get(id) || (currentResult?.id === id ? currentResult : null);
   const displayed = reusableLightboxImage(candidate.resultUrl, session.trigger);
   if (displayed) {
@@ -708,6 +746,7 @@ async function loadLightbox(id) {
     const pending = { image: document.createElement('img'), url: URL.createObjectURL(blob) };
     pending.image.className = 'lightbox-staging'; pending.image.src = pending.url; session.pendingImage = pending;
     await pending.image.decode(); if (!current()) return;
+    parkLightboxOriginal(session);
     const previousUrl = session.imageUrl, previousImage = $('lightbox-image');
     pending.image.id = 'lightbox-image'; pending.image.className = ''; pending.image.hidden = false;
     pending.image.alt = `${job.colorId || ui.text('ui080')} ${job.colorName || ui.text('ui081')} ${job.mode === 'mock' ? ui.text('ui111') : ui.text('ui095')}`;
@@ -941,7 +980,7 @@ async function watch(job) {
   try {
     while (job.status === 'processing') {
       setPhase('processing', ui.text('ui144'));
-      generationStage(job.processingStage === 'generating' ? 3 : 2);
+      generationStage(job.processingStage === 'generating' ? 3 : 2, job);
       $('processing').hidden = false;
       status(ui.text('ui145' , jobLabel(job)));
       if (Date.now() > deadline) throw new Error(ui.text('ui146'));
@@ -949,7 +988,7 @@ async function watch(job) {
       job = await request(`/api/jobs/${job.id}`);
     }
     if (job.status === 'success') {
-      generationStage(4); await setResult(job); state.requestId = null; state.colorId = selected.id; persist(); busy = false;
+      generationStage(4, job); await setResult(job); state.requestId = null; state.colorId = selected.id; persist(); busy = false;
       status(!availableResult(job) ? ui.text('ui147')
         : job.mode === 'real' ? ui.text('ui148') : ui.text('ui149'));
       setPhase('ready', ui.text('ui150'));
@@ -964,7 +1003,7 @@ async function watch(job) {
       status(job.error || ui.text('ui156'));
     }
   } catch (error) { busy = true; setPhase('unknown', ui.text('ui157'), 'error'); status(apiErrorMessage(error.code, ui.text('ui158'))); }
-  finally { polling = false; $('processing').hidden = true; controls(); }
+  finally { generationProgress.stop(); polling = false; $('processing').hidden = true; controls(); }
 }
 async function recover() {
   if (polling) return;
@@ -1189,8 +1228,8 @@ $('camera-file').onchange = () => selectVehicleFile($('camera-file'));
 $('generate').onclick = async () => {
   if (adapter.cloud && !sessionReady || busy || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || state.colorId && state.colorId !== selected.id) return;
   if (!familyStore.read(upload.id).canGenerate) { controls(); return; }
-  busy = true; controls(); $('color-dialog').close(); generationStage(1);
   const input = { uploadId: upload.id, colorId: selected.id, requestId: crypto.randomUUID(), mode: config.mode };
+  busy = true; controls(); $('color-dialog').close(); generationStage(1, input);
   try {
     // Owner-protected GET before every NEW confirmation / submission. Existing
     // requestId recovery continues through recover(), without this new-work gate.
@@ -1246,7 +1285,7 @@ $('generate').onclick = async () => {
     setPhase('processing', config.mode === 'real' ? ui.text('ui189') : ui.text('ui190'));
     $('refresh-job').hidden = false; status(ui.text('ui191'));
     const job = await post('/api/jobs', input);
-    generationStage(2); await watch(job);
+    generationStage(2, job); await watch(job);
   } catch (error) {
     if (adapter.cloud && !sessionReady && state.requestId) {
       busy = true; $('refresh-job').hidden = false; setPhase('unknown', ui.text('ui192'), 'error'); status(error.message); return;
@@ -1270,7 +1309,7 @@ $('generate').onclick = async () => {
     else if (!state.requestId) busy = false;
     setPhase(busy ? 'unknown' : 'failed', busy ? ui.text('ui194') : ui.text('ui195'), 'error');
     status(error.status ? error.message : ui.text('ui196'));
-  } finally { if (!polling) $('processing').hidden = true; controls(); }
+  } finally { if (!polling) { generationProgress.stop(); $('processing').hidden = true; } controls(); }
 };
 async function initializeWorkbench({ createSession = false, resume = false } = {}) {
 if (initializing) return;
@@ -1415,7 +1454,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) void resumeW
 window.addEventListener('pagehide', () => { resetTimeContext('page-hidden'); controls(); });
 window.addEventListener('offline', () => { resetTimeContext('network-offline'); controls(); });
 window.addEventListener('online', () => { void resumeWorkbench(); });
-window.addEventListener('storage', event => { if (event.key === STORAGE || event.key === null) { sessionContext++; clearPreparedShare(); void refreshFamily({ invalidate: true }); } });
+window.addEventListener('storage', event => { if (event.key === STORAGE || event.key === null) { sessionContext++; closeLightbox({ restoreFocus: false }); clearPreparedShare(); void refreshFamily({ invalidate: true }); } });
 $('family-refresh').onclick = () => refreshFamily({ invalidate: true });
 
 function shareContext() {
@@ -1549,11 +1588,10 @@ $('catalog-refresh').onclick = async () => {
   catch { showProblem(ui.text('ui245')); }
 };
 
-function generationStage(number) {
+function generationStage(number, job) {
   const titles = ui.messages.generationStages;
-  $('processing').hidden = false; $('processing-title').textContent = titles[number-1];
-  $('processing-description').textContent = ui.messages.generationWait;
-  [...$('generation-stages').children].forEach((node,i)=>{if(i===number-1)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');});
+  const stage = generationProgress.update(number, job);
+  $('processing').hidden = false; $('processing-title').textContent = titles[stage-1];
 }
 function renderCarousel() {
   const jobs = orderedResults(historyJobs.values()), index = showingOriginal ? 0 : jobs.findIndex(j=>j.id===currentResult?.id)+1;
@@ -1586,36 +1624,95 @@ function movePreview(delta) {
   const index=showingOriginal?0:sequence.findIndex(j=>j?.id===currentResult?.id), next=sequence[(index+delta+sequence.length)%sequence.length];
   if(next)setResult(next,{measure:false});else show(true);
 }
-async function loadLightboxOriginal(session, signal, current) {
-  const photo = upload;
-  clearLightboxImage(); session.loading = true;
-  $('lightbox-title').textContent = ui.messages.original; $('lightbox-code').textContent = '';
-  $('lightbox-mode').textContent = ''; $('lightbox-job').textContent = '';
-  $('lightbox-message').textContent = ui.messages.imageLoading; lightboxNavigation();
+function originalViewerCurrent(session, original) {
+  return lightbox === session && !original.disposed && session.originalImage === original
+    && lightboxIds(session).includes('original');
+}
+function decodeOriginalOnce(image, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => { cleanup(); reject(new DOMException('Viewer closed', 'AbortError')); };
+    const cleanup = () => signal.removeEventListener('abort', abort);
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener('abort', abort, { once: true });
+    image.decode().then(() => { cleanup(); resolve(); }, error => { cleanup(); reject(error); });
+  });
+}
+function prepareLightboxOriginal(session, photo) {
+  if (session.originalImage) return session.originalImage;
+  const original = { image: null, url: null, borrowed: null, ready: false, disposed: false, controller: new AbortController() };
+  session.originalImage = original;
   const displayed = reusableLightboxImage(photo.imageUrl, $('preview'));
-  if (displayed) { borrowLightboxImage(displayed); session.loading = false; $('lightbox-message').textContent = ''; return; }
-  try {
+  if (displayed) { original.image = displayed; original.ready = true; return original; }
+  // A single in-flight request belongs to this viewer, not to a slide change.
+  // Navigating away and back waits for the same download/decode; closing aborts it.
+  original.promise = (async () => {
+    const signal = original.controller.signal;
     const pendingDisplay = reusableLightboxImage(photo.imageUrl, $('preview'), { loading: true });
     if (pendingDisplay) {
-      await decodeLightboxImage(pendingDisplay, signal);
-      if (!current()) return;
-      if (!pendingDisplay.isConnected || !lightboxImageSource(pendingDisplay, photo.imageUrl, true)) { closeLightbox(); return; }
+      // Do not start a fallback GET while the preview's original is in flight.
+      // A decode/download failure stays a failure until this viewer is closed.
+      await decodeOriginalOnce(pendingDisplay, signal);
+      if (!originalViewerCurrent(session, original)) return;
+      if (!pendingDisplay.isConnected || !lightboxImageSource(pendingDisplay, photo.imageUrl, true)) throw Error('Original changed');
       const decoded = reusableLightboxImage(photo.imageUrl, pendingDisplay);
-      if (decoded) { borrowLightboxImage(decoded); session.loading = false; $('lightbox-message').textContent = ''; return; }
+      if (decoded) { original.image = decoded; original.ready = true; return; }
+      throw Error('Original unavailable');
     }
-    const response = await assetFetch(photo.imageUrl, { signal });
+    const response = await assetFetch(photo.imageUrl, { cache: 'no-store', signal });
     if (!response.ok) throw Error('Original access denied');
     const blob = await response.blob();
-    if (!current()) return;
+    if (!originalViewerCurrent(session, original)) return;
     if (!['image/jpeg','image/png','image/webp'].includes(blob.type)) throw Error('Unexpected original format');
-    const pending = { image: document.createElement('img'), url: URL.createObjectURL(blob) };
-    session.pendingImage = pending; pending.image.src = pending.url; await pending.image.decode();
-    if (!current()) return;
-    pending.image.id = 'lightbox-image'; pending.image.alt = ui.messages.original; pending.image.hidden = false;
-    pending.image.onerror = () => { if (current()) lightboxError(ui.messages.imageFailed); };
-    $('lightbox-image').replaceWith(pending.image); session.imageUrl = pending.url; session.pendingImage = null; session.loading = false;
-    $('lightbox-message').textContent = '';
-  } catch { if (current()) lightboxError(ui.messages.imageFailed); }
+    original.image = document.createElement('img'); original.url = URL.createObjectURL(blob);
+    original.image.src = original.url; await decodeOriginalOnce(original.image, signal);
+    if (!originalViewerCurrent(session, original)) return;
+    original.image.alt = ui.messages.original; original.ready = true;
+    original.image.onerror = () => {
+      if (originalViewerCurrent(session, original)) lightboxError(ui.messages.imageFailed);
+    };
+  })();
+  return original;
+}
+function showLightboxOriginal(session, original) {
+  if (!original.ready || !originalViewerCurrent(session, original)) return;
+  if (original.borrowed && session.borrowedImage === original.borrowed) {
+    // Already displaying this decoded original.
+  } else if (original.url) {
+    releaseLightboxBorrow();
+    const previous = $('lightbox-image');
+    if (previous !== original.image) {
+      original.image.id = 'lightbox-image'; original.image.hidden = false;
+      previous.onerror = null; previous.replaceWith(original.image); previous.removeAttribute('src');
+    }
+    if (session.imageUrl) { URL.revokeObjectURL(session.imageUrl); session.imageUrl = null; }
+  } else {
+    borrowLightboxImage(original.image);
+    original.borrowed = session.borrowedImage;
+  }
+  session.job = null; session.displayedId = 'original'; session.loading = false;
+  $('result-lightbox').removeAttribute('data-job-id');
+  $('lightbox-title').textContent = ui.messages.original; $('lightbox-code').textContent = '';
+  $('lightbox-mode').textContent = ''; $('lightbox-job').textContent = '';
+  $('lightbox-download').disabled = true; $('lightbox-media').setAttribute('aria-busy', 'false');
+  $('lightbox-message').textContent = ''; lightboxNavigation();
+}
+async function loadLightboxOriginal(session, current) {
+  if (session.originalFailed) { lightboxError(ui.messages.imageFailed); return; }
+  const original = prepareLightboxOriginal(session, upload);
+  // Reinsert the retained decoded node synchronously, keeping the committed
+  // image visible until replacement. Do not clear it or flash a loading label.
+  if (original.ready) { showLightboxOriginal(session, original); return; }
+  $('lightbox-download').disabled = true; $('lightbox-media').setAttribute('aria-busy', 'true');
+  $('lightbox-message').textContent = session.displayedId ? '' : ui.messages.imageLoading;
+  lightboxNavigation();
+  try {
+    await original.promise;
+    if (current()) showLightboxOriginal(session, original);
+  } catch {
+    session.originalFailed = true;
+    if (current()) lightboxError(ui.messages.imageFailed);
+    else releaseLightboxOriginal(session, { discard: true });
+  }
 }
 function wireConsumer() {
   for (const id of ['problem-dialog','color-dialog','recent-panel','filter-dialog','info-dialog','history-dialog','share-dialog','delete-dialog']) dialogs.bind($(id));
