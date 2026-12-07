@@ -52,13 +52,27 @@ layout: default
     /* 佈局與圖片 */
     .aks-gallery-slider {
         display: flex;
+        width: 100%;
+        /* Match the integer scroll extent without exposing a subpixel strip. */
+        width: round(up, 100%, 1px);
+        overflow-x: auto;
+        overscroll-behavior-x: none;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
         scroll-behavior: auto;
+        gap: 0;
     }
 
-    /* 關閉預設平滑滾動以利邏輯控制 */
+    .aks-gallery-slider::-webkit-scrollbar {
+        display: none;
+    }
+
     .aks-slide {
+        flex: 0 0 100%;
         width: 100%;
-        flex-shrink: 0;
+        min-width: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
     }
 
     .aks-main-swatch-container {
@@ -106,8 +120,19 @@ layout: default
         transition: 0.3s;
     }
 
-    .aks-nav-btn:hover {
-        background: #c81f2a;
+    @media (hover: hover) and (pointer: fine) {
+        .aks-nav-btn:hover:not(:disabled) {
+            background: #c81f2a;
+        }
+    }
+
+    .aks-nav-btn:disabled {
+        opacity: .3;
+        cursor: default;
+    }
+
+    .aks-nav-btn[hidden], .aks-slider-dots[hidden] {
+        display: none;
     }
 
     .aks-prev {
@@ -267,18 +292,14 @@ layout: default
 
         .aks-media-col {
             width: 45%;
+            min-width: 0;
         }
 
         .aks-info-col {
             width: 55%;
         }
 
-        .aks-gallery-slider {
-            overflow-x: hidden;
-            scroll-snap-type: none;
-        }
-
-        /* 電腦版隱藏滾動條 */
+        /* 電腦版圖片預覽 */
         .aks-main-swatch-container:hover .aks-main-swatch-img {
             transform: scale(1.02);
         }
@@ -304,22 +325,13 @@ layout: default
         margin: 40px 0;
         }
 
+        .aks-media-col {
+            width: 100%;
+            min-width: 0;
+        }
+
         .aks-gallery-slider {
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-            gap: 0;
             padding-bottom: 10px;
-        }
-
-        .aks-gallery-slider::-webkit-scrollbar {
-            display: none;
-        }
-
-        .aks-slide {
-            width: 100vw;
-            scroll-snap-align: start;
-            padding: 0;
         }
 
         .aks-main-swatch-container {
@@ -342,8 +354,11 @@ layout: default
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        transition: 0.3s;
+        background: rgba(255, 255, 255, 0.4);
+        padding: 0;
+        border: 0;
+        flex-shrink: 0;
+        transition: width .3s ease, background-color .3s ease;
         cursor: pointer;
     }
 
@@ -408,32 +423,38 @@ layout: default
 
         <div class="aks-media-col io-reveal" data-delay="1">
             <div class="aks-slider-wrapper">
-                <button class="aks-nav-btn aks-prev" id="btnPrev"><i class="fa-solid fa-chevron-left"></i></button>
-                <button class="aks-nav-btn aks-next" id="btnNext"><i class="fa-solid fa-chevron-right"></i></button>
+                <button type="button" class="aks-nav-btn aks-prev" id="btnPrev" aria-label="上一張圖片"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="aks-nav-btn aks-next" id="btnNext" aria-label="下一張圖片"><i class="fa-solid fa-chevron-right"></i></button>
 
-                <div id="aks-gallery-slider" class="aks-gallery-slider">
+                {% capture default_swatch %}https://cdn.jsdelivr.net/gh/AKS-PPF/color-ppf-images@main/aks_colorppf_{{ page.code }}.jpg{% endcapture %}
+                {% assign swatch_image = page.image | default: default_swatch | strip %}
+                {% assign car_image = page.image_car | default: "" | strip %}
+                <div id="aks-gallery-slider" class="aks-gallery-slider" aria-label="{{ page.title_zh }} 圖片輪播">
                     <div class="aks-slide">
                         <div class="aks-main-swatch-container">
-                            <img src="https://cdn.jsdelivr.net/gh/AKS-PPF/color-ppf-images@main/aks_colorppf_{{ page.code }}.jpg?v={{ site.time | date: '%s' }}"
+                            <img src="{{ swatch_image }}?v={{ site.time | date: '%s' }}"
                                 class="aks-main-swatch-img" 
                                 alt="AKS {{ page.title_zh }} ({{ page.code }}) 改色犀牛皮 實體膜料展示 - 頂級 TPU 車漆保護膜">
                         </div>
                     </div>
                     
-                    {% if page.image_car and page.image_car != "" %}
+                    {% if car_image != "" and car_image != swatch_image %}
                     <div class="aks-slide">
                         <div class="aks-main-swatch-container">
-                            <img src="{{ page.image_car }}" class="aks-main-swatch-img" loading="lazy"
+                            <img src="{{ car_image }}" class="aks-main-swatch-img" loading="lazy"
                                 alt="AKS {{ page.title_zh }} 實車完工展示 - 全車包膜改色效果圖">
                         </div>
                     </div>
                     {% endif %}
                     
                     {% if page.gallery %}
-                    {% for img in page.gallery %}
+                    {% assign gallery_images = page.gallery | uniq %}
+                    {% for img in gallery_images %}
+                    {% assign gallery_image = img | strip %}
+                    {% if gallery_image == "" or gallery_image == swatch_image or gallery_image == car_image %}{% continue %}{% endif %}
                     <div class="aks-slide">
                         <div class="aks-main-swatch-container">
-                            <img src="{{ img | relative_url }}" class="aks-main-swatch-img" loading="lazy"
+                            <img src="{{ gallery_image | relative_url }}" class="aks-main-swatch-img" loading="lazy"
                                 alt="AKS {{ page.title_zh }} 多角度實車展示 - 改色犀牛皮施工案例">
                         </div>
                     </div>
@@ -441,7 +462,7 @@ layout: default
                     {% endif %}
                 </div>
             </div>
-            <div id="aks-slider-dots" class="aks-slider-dots"></div>
+            <div id="aks-slider-dots" class="aks-slider-dots" aria-label="選擇圖片"></div>
         </div>
 
         <div class="aks-info-col io-reveal" data-delay="2">
@@ -458,7 +479,7 @@ layout: default
             <p class="aks-sku">色號: {{ page.code }}</p>
 
             <div class="aks-btn-group">
-                <a href="{{ '/pages/ai-preview/' | relative_url }}?color={{ page.code | url_encode }}" class="aks-btn-cta">用這個顏色試換</a>
+                <a href="{{ '/pages/ai-preview/' | relative_url }}?color={{ page.code | url_encode }}" class="aks-btn-cta">AI 換色完工預覽</a>
                 <a href="{{ '/pages/color-chart/' | relative_url }}" class="aks-btn-secondary">返回線上色卡</a>
             </div>
 
@@ -496,113 +517,64 @@ layout: default
             }
         });
 
-        // --- Slider 邏輯 (修復無限輪播) ---
+        // One finite native scroller for touch, trackpad, arrows and dots.
         const slider = document.getElementById('aks-gallery-slider');
         const dotsContainer = document.getElementById('aks-slider-dots');
         const slides = Array.from(slider.querySelectorAll('.aks-slide'));
-        const originalCount = slides.length;
+        const previous = document.getElementById('btnPrev');
+        const next = document.getElementById('btnNext');
+        const multiple = slides.length > 1;
+        previous.hidden = next.hidden = dotsContainer.hidden = !multiple;
+        if (!multiple) return;
 
-        // 如果圖片只有 1 張或沒有，隱藏按鈕並不執行輪播
-        if (originalCount <= 1) {
-            document.getElementById('btnPrev').style.display = 'none';
-            document.getElementById('btnNext').style.display = 'none';
-            return;
+        let currentIndex = 0;
+        let scrollFrame = 0;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        // Use actual slide positions, not viewport widths or a cloned-slide index.
+        function slidePositions() {
+            const start = slides[0].getBoundingClientRect().left;
+            return slides.map(slide => slide.getBoundingClientRect().left - start);
         }
-
-        // 為了達到無限輪播，複製第一張與最後一張
-        const firstClone = slides[0].cloneNode(true);
-        const lastClone = slides[originalCount - 1].cloneNode(true);
-        slider.appendChild(firstClone);
-        slider.insertBefore(lastClone, slides[0]);
-
-        // 產生下方的圓點點
-        for (let i = 0; i < originalCount; i++) {
-            let dot = document.createElement('div');
-            dot.className = 'aks-dot' + (i === 0 ? ' active' : '');
-            dot.addEventListener('click', () => goToSlide(i + 1));
+        function nearestSlide() {
+            const positions = slidePositions();
+            return positions.reduce((nearest, position, index) =>
+                Math.abs(position - slider.scrollLeft) < Math.abs(positions[nearest] - slider.scrollLeft) ? index : nearest, 0);
+        }
+        const dots = slides.map((slide, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'aks-dot';
+            dot.setAttribute('aria-label', `第 ${index + 1} 張圖片`);
+            dot.addEventListener('click', () => goToSlide(index));
             dotsContainer.appendChild(dot);
-        }
-        const dots = dotsContainer.querySelectorAll('.aks-dot');
-
-        let currentIndex = 1; 
-        let isTransitioning = false;
-
-        // 初始化：讓捲軸位置在第一張原圖（跳過前面的複製圖）
-        // 加上 setTimeout 確保圖片與 CSS 載入後能抓到正確的寬度
-        setTimeout(() => {
-            slider.scrollLeft = slider.offsetWidth;
-        }, 50);
-
-        // 更新點點狀態
-        function updateDots(index) {
-            let dotIndex = index - 1;
-            if (index > originalCount) dotIndex = 0;
-            if (index < 1) dotIndex = originalCount - 1;
-            dots.forEach((d, i) => d.classList.toggle('active', i === dotIndex));
-        }
-
-        // 滑動處理函式
-        function goToSlide(index) {
-            if (isTransitioning) return;
-            isTransitioning = true;
-            currentIndex = index;
-
-            slider.scrollTo({
-                left: slider.offsetWidth * currentIndex,
-                behavior: 'smooth'
+            return dot;
+        });
+        function updatePosition() {
+            currentIndex = nearestSlide();
+            dots.forEach((dot, index) => {
+                const active = index === currentIndex;
+                dot.classList.toggle('active', active);
+                dot.setAttribute('aria-current', String(active));
             });
-
-            updateDots(currentIndex);
-
-            // 等待平滑滾動完成後（約 400ms），再偷偷切換真實位置
-            setTimeout(() => {
-                handleWrap();
-                isTransitioning = false;
-            }, 400); 
+            previous.disabled = currentIndex === 0;
+            next.disabled = currentIndex === slides.length - 1;
         }
-
-        // 無縫切換邊界處理
-        function handleWrap() {
-            const width = slider.offsetWidth;
-            // 往右滑到底（碰到第一張複製圖）時，瞬間切回真正的第一張
-            if (currentIndex >= originalCount + 1) {
-                slider.scrollTo({ left: width, behavior: 'auto' });
-                currentIndex = 1;
-            } 
-            // 往左滑到底（碰到最後一張複製圖）時，瞬間切回真正的最後一張
-            else if (currentIndex <= 0) {
-                slider.scrollTo({ left: width * originalCount, behavior: 'auto' });
-                currentIndex = originalCount;
-            }
+        function goToSlide(index, behavior = reduceMotion.matches ? 'auto' : 'smooth') {
+            const target = Math.max(0, Math.min(slides.length - 1, index));
+            slider.scrollTo({ left: slidePositions()[target], behavior });
         }
-
-        // 手機版觸控滑動處理：當用戶停止滑動時進行重置
-        let scrollTimeout;
         slider.addEventListener('scroll', () => {
-            if (isTransitioning) return; // 忽略由點擊按鈕觸發的 scroll
-            
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                const width = slider.offsetWidth;
-                // 計算目前停止在哪一張
-                currentIndex = Math.round(slider.scrollLeft / width);
-                updateDots(currentIndex);
-                handleWrap(); // 如果滑到邊界就重置
-            }, 150);
-        });
-
-        // 綁定左右按鈕
-        document.getElementById('btnNext').addEventListener('click', () => {
-            goToSlide(currentIndex + 1);
-        });
-
-        document.getElementById('btnPrev').addEventListener('click', () => {
-            goToSlide(currentIndex - 1);
-        });
-
-        // 視窗縮放時重新對齊
-        window.addEventListener('resize', () => {
-            slider.scrollTo({ left: slider.offsetWidth * currentIndex, behavior: 'auto' });
-        });
+            if (scrollFrame) return;
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0;
+                updatePosition();
+            });
+        }, { passive: true });
+        slider.addEventListener('scrollend', updatePosition);
+        previous.addEventListener('click', () => goToSlide(nearestSlide() - 1));
+        next.addEventListener('click', () => goToSlide(nearestSlide() + 1));
+        // Native scroll snap completes gestures; resizing only realigns the same image.
+        new ResizeObserver(() => goToSlide(currentIndex, 'auto')).observe(slider);
+        updatePosition();
     });
 </script>

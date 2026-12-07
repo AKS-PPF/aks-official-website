@@ -28,6 +28,8 @@
   .header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
   .header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%); }
   .header-collapsed #ai-workbench :is(.image-column, .color-tools) { touch-action:pinch-zoom; }
+  /* Header height changes must not make scroll anchoring relocate the color list. */
+  .ai-integrated-page.ai-workbench-active #color-scroll { overflow-anchor:none; }
 }
 #ai-workbench [data-entry-loading] :is(.stage, .color-scroll-shell) > * {
   visibility:hidden;
