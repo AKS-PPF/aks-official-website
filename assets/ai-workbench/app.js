@@ -5,7 +5,8 @@ import { createApiAdapter, sameOriginApiPath, jobLabel, resultFilename } from '.
 import { canGenerateColor, colorStatus, createColorPicker } from './catalog-ui.js';
 import { orderedResults, visibleResult, consumerColorText } from './consumer-ui.js';
 import { toggleComparison } from './comparison-ui.js';
-import { swipeDirection, wireWorkbenchLayout } from './workbench-layout.js';
+import { wireWorkbenchLayout } from './workbench-layout.js';
+import { wireLightboxGestures } from './lightbox-gestures.js';
 import { workbenchLocale } from './workbench-locale.js';
 import { createDialogUI } from './dialog-ui.js';
 import { createResultShare } from './result-share.js';
@@ -409,7 +410,7 @@ async function history() {
   historyJobs = new Map(jobs.filter(job => availableResult(job) && job.uploadId === id).map(job => [job.id, job]));
   for (const key of comparisonIds) if (!historyJobs.has(key)) comparisonIds.delete(key);
   if (currentResult && !historyJobs.has(currentResult.id)) clearResult();
-  if (lightbox && lightbox.scope !== 'original' && (!lightboxIds().includes(lightbox.requestedId) || lightbox.job && !lightboxIds().includes(lightbox.job.id))) lightboxError(ui.text('ui085'));
+  if (lightbox && (!lightboxIds().includes(lightbox.requestedId) || lightbox.job && !lightboxIds().includes(lightbox.job.id))) lightboxError(ui.text('ui085'));
   renderHistory(); renderCarousel();
   if (comparing) {
     if (comparisonIds.size < 2) exitComparison();
@@ -467,7 +468,7 @@ function resultCard(job, comparison = false) {
       comparisonIds = next;
       comparisonRequest++; renderHistory();
       if (comparing) { if (comparisonIds.size < 2) exitComparison(); else renderComparison(); }
-      if (lightbox && lightbox.scope !== 'original' && (!lightboxIds().includes(lightbox.requestedId) || lightbox.job && !lightboxIds().includes(lightbox.job.id))) lightboxError(ui.text('ui100'));
+      if (lightbox && (!lightboxIds().includes(lightbox.requestedId) || lightbox.job && !lightboxIds().includes(lightbox.job.id))) lightboxError(ui.text('ui100'));
       if (lightbox) lightboxNavigation();
       $('history-notice').textContent = ui.text('ui101'); controls();
     };
@@ -519,6 +520,7 @@ async function downloadResult(job, revision = photoRevision, isCurrent = () => t
 function lightboxIds(session = lightbox) {
   if (!session || session.revision !== photoRevision || session.uploadId !== upload?.id || session.context !== sessionContext || adapter.cloud && !sessionReady) return [];
   return session.ids.filter(id => {
+    if (id === 'original') return session.scope === 'preview' && familyStore.read(session.uploadId).canView;
     const job = historyJobs.get(id) || (currentResult?.id === id ? currentResult : null);
     return job?.uploadId === upload.id && availableResult(job) && (session.scope !== 'comparison' || comparisonIds.has(id));
   });
@@ -588,6 +590,7 @@ function showLightboxJob(job) {
   lightboxNavigation();
 }
 function clearLightboxImage({ discardBorrowed = false } = {}) {
+  resetLightboxGestures();
   resetFeedback();
   clearLightboxPending();
   releaseLightboxBorrow({ discard: discardBorrowed });
@@ -605,11 +608,11 @@ function clearLightboxPending(session = lightbox) {
   URL.revokeObjectURL(session.pendingImage.url); session.pendingImage = null;
 }
 function lightboxNavigation() {
-  const ids = lightboxIds(), index = ids.indexOf(lightbox?.job?.id);
+  const ids = lightboxIds(), displayed = lightbox?.job?.id || lightbox?.requestedId, index = ids.indexOf(displayed);
   $('lightbox-position').textContent = ids.length ? `${index >= 0 ? index + 1 : '—'} / ${ids.length}` : ui.text('ui105');
   $('lightbox-dots').replaceChildren(); $('lightbox-dots').hidden = ids.length <= 1 || Boolean(feedbackView?.formOpen);
   if (ids.length > 1) for (const id of ids) {
-    const dot = document.createElement('span'); dot.className = 'lightbox-dot'; dot.setAttribute('data-active', String(id === lightbox?.job?.id));
+    const dot = document.createElement('span'); dot.className = 'lightbox-dot'; dot.setAttribute('data-active', String(id === displayed));
     $('lightbox-dots').append(dot);
   }
   for (const id of ['lightbox-prev', 'lightbox-next']) { $(id).hidden = ids.length <= 1; $(id).disabled = ids.length <= 1; }
@@ -623,9 +626,20 @@ function lightboxError(message) {
 }
 async function openLightbox(id, scope, trigger) {
   if (lightbox?.borrowedImage?.image === trigger && $('result-lightbox').open) return;
-  const ids = scope === 'comparison' ? [...comparisonIds] : scope === 'history' ? [...historyJobs.keys()] : [id];
+  if (!upload || adapter.cloud && !sessionReady || !familyStore.read(upload.id).canView) return;
+  const original = id === 'original' && scope === 'preview';
   const candidate = historyJobs.get(id) || (currentResult?.id === id ? currentResult : null);
-  if (!upload || adapter.cloud && !sessionReady || !candidate || candidate.uploadId !== upload.id || !availableResult(candidate) || !ids.includes(id)) return;
+  if (!original && (!candidate || candidate.uploadId !== upload.id || !availableResult(candidate))) return;
+  let ids = [id];
+  if (scope === 'comparison') ids = [...comparisonIds];
+  if (scope === 'history') ids = [...historyJobs.keys()];
+  if (scope === 'preview') {
+    if (busy) return;
+    const jobs = new Map(historyJobs);
+    if (currentResult?.uploadId === upload.id && availableResult(currentResult)) jobs.set(currentResult.id, currentResult);
+    ids = ['original', ...orderedResults(jobs.values()).map(job => job.id)];
+  }
+  if (!ids.includes(id)) return;
   const dialog = $('result-lightbox');
   dialog.setAttribute('data-view', scope === 'feedback' ? 'feedback' : 'image');
   if (typeof dialog.showModal !== 'function') { $('history-notice').textContent = ui.text('ui107'); return; }
@@ -653,9 +667,12 @@ async function loadLightbox(id) {
   if (!session || !lightboxIds(session).includes(id)) return;
   session.controller?.abort(); session.controller = new AbortController();
   const sequence = ++session.sequence, signal = session.controller.signal;
+  resetLightboxGestures();
   resetFeedback();
   const current = () => lightbox === session && session.sequence === sequence && session.revision === photoRevision && session.uploadId === upload?.id && lightboxIds(session).includes(id);
   session.requestedId = id; session.downloading = false; session.loading = true; clearLightboxPending(session);
+  $('result-lightbox').setAttribute('data-view', id === 'original' ? 'original' : 'image');
+  if (id === 'original') return loadLightboxOriginal(session, signal, current);
   const candidate = historyJobs.get(id) || (currentResult?.id === id ? currentResult : null);
   const displayed = reusableLightboxImage(candidate.resultUrl, session.trigger);
   if (displayed) {
@@ -1012,8 +1029,7 @@ $('download').onclick = event => {
   return $('share-prepare').onclick();
 };
 $('preview-open').onclick = () => {
-  if (showingOriginal) return openOriginalPreview();
-  if (currentResult && $('original-tab').getAttribute('aria-selected') === 'false') return openLightbox(currentResult.id, 'single', $('preview-open'));
+  return openLightbox(showingOriginal ? 'original' : currentResult?.id, 'preview', $('preview-open'));
 };
 $('lightbox-close').onclick = () => closeLightbox();
 $('result-lightbox').oncancel = event => { event.preventDefault(); if (feedbackView?.formOpen) cancelFeedbackForm(); else closeLightbox(); };
@@ -1052,26 +1068,11 @@ $('result-lightbox').onkeydown = event => {
   }
 };
 $('lightbox-image').onerror = () => { if (lightbox?.job) invalidateResult(lightbox.job.id); };
-$('lightbox-media').ontouchstart = event => {
-  if (!lightbox || feedbackView?.formOpen) return;
-  lightbox.gesture = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, startedAt: Date.now(), vertical: false } : null;
-};
-$('lightbox-media').ontouchmove = event => {
-  if (!lightbox?.gesture) return;
-  if (event.touches.length !== 1) { lightbox.gesture = null; return; }
-  const gesture = lightbox.gesture, dx = Math.abs(event.touches[0].clientX - gesture.x), dy = Math.abs(event.touches[0].clientY - gesture.y);
-  if (dy > 10 && dy > dx) gesture.vertical = true;
-};
-$('lightbox-media').ontouchend = event => {
-  const gesture = lightbox?.gesture; if (!gesture) return;
-  lightbox.gesture = null;
-  if (!event.changedTouches.length) return;
-  const dx = event.changedTouches[0].clientX - gesture.x, dy = event.changedTouches[0].clientY - gesture.y;
-  if (!gesture.vertical && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - gesture.startedAt < 1000) {
-    if (event.cancelable) event.preventDefault(); return moveLightbox(dx < 0 ? 1 : -1);
-  }
-};
-$('lightbox-media').ontouchcancel = () => { if (lightbox) lightbox.gesture = null; };
+const resetLightboxGestures = wireLightboxGestures($('lightbox-media'), {
+  isOpen: () => Boolean(lightbox && lightbox.scope !== 'feedback' && !feedbackView?.formOpen),
+  getImage: () => lightbox?.loading ? null : lightbox?.borrowedImage?.image || $('lightbox-image'),
+  navigate: moveLightbox,
+});
 $('choose').onclick = $('replace').onclick = $('recent-upload').onclick = () => { if (!busy || photoOperation) $('file').click(); };
 $('camera').onclick = () => { if (!$('camera').disabled) $('camera-file').click(); };
 $('recent-open').onclick = async () => {
@@ -1585,38 +1586,31 @@ function movePreview(delta) {
   const index=showingOriginal?0:sequence.findIndex(j=>j?.id===currentResult?.id), next=sequence[(index+delta+sequence.length)%sequence.length];
   if(next)setResult(next,{measure:false});else show(true);
 }
-async function openOriginalPreview() {
-  if (lightbox?.borrowedImage?.image === $('preview') && $('result-lightbox').open) return;
-  if (!upload || busy || adapter.cloud && !sessionReady || !familyStore.read(upload.id).canView) return;
-  if (lightbox) closeLightbox({ restoreFocus: false });
-  const photo = upload, revision = photoRevision, dialog = $('result-lightbox'), root = document.documentElement;
-  const session = { ids: [], scope: 'original', sequence: 1, revision, uploadId: photo.id, context: sessionContext, trigger: $('preview'),
-    scrollX: window.scrollX, scrollY: window.scrollY, compareScrollLeft: $('compare-grid').scrollLeft, compareScrollTop: $('compare-grid').scrollTop,
-    previousOffset: root.style.getPropertyValue('--lightbox-scroll-y'), controller: new AbortController() };
-  lightbox = session; clearLightboxImage(); session.loading = true; dialog.setAttribute('data-view', 'original');
+async function loadLightboxOriginal(session, signal, current) {
+  const photo = upload;
+  clearLightboxImage(); session.loading = true;
   $('lightbox-title').textContent = ui.messages.original; $('lightbox-code').textContent = '';
+  $('lightbox-mode').textContent = ''; $('lightbox-job').textContent = '';
   $('lightbox-message').textContent = ui.messages.imageLoading; lightboxNavigation();
-  root.classList.add('lightbox-open'); dialogs.open(dialog, session.trigger);
   const displayed = reusableLightboxImage(photo.imageUrl, $('preview'));
   if (displayed) { borrowLightboxImage(displayed); session.loading = false; $('lightbox-message').textContent = ''; return; }
-  const current = () => lightbox === session && !session.controller.signal.aborted && session.context === sessionContext && upload?.id === photo.id && photoRevision === revision && familyStore.read(photo.id).canView;
   try {
     const pendingDisplay = reusableLightboxImage(photo.imageUrl, $('preview'), { loading: true });
     if (pendingDisplay) {
-      await decodeLightboxImage(pendingDisplay, session.controller.signal);
+      await decodeLightboxImage(pendingDisplay, signal);
       if (!current()) return;
       if (!pendingDisplay.isConnected || !lightboxImageSource(pendingDisplay, photo.imageUrl, true)) { closeLightbox(); return; }
       const decoded = reusableLightboxImage(photo.imageUrl, pendingDisplay);
       if (decoded) { borrowLightboxImage(decoded); session.loading = false; $('lightbox-message').textContent = ''; return; }
     }
-    const response = await assetFetch(photo.imageUrl, { signal: session.controller.signal });
+    const response = await assetFetch(photo.imageUrl, { signal });
     if (!response.ok) throw Error('Original access denied');
     const blob = await response.blob();
     if (!current()) return;
     if (!['image/jpeg','image/png','image/webp'].includes(blob.type)) throw Error('Unexpected original format');
     const pending = { image: document.createElement('img'), url: URL.createObjectURL(blob) };
     session.pendingImage = pending; pending.image.src = pending.url; await pending.image.decode();
-    if (!current()) { clearLightboxPending(session); return; }
+    if (!current()) return;
     pending.image.id = 'lightbox-image'; pending.image.alt = ui.messages.original; pending.image.hidden = false;
     pending.image.onerror = () => { if (current()) lightboxError(ui.messages.imageFailed); };
     $('lightbox-image').replaceWith(pending.image); session.imageUrl = pending.url; session.pendingImage = null; session.loading = false;
@@ -1628,7 +1622,7 @@ function wireConsumer() {
   dialogs.bind($('result-lightbox'), { onDismiss: () => closeLightbox() });
   dialogs.bind($('recent-panel'), { onDismiss: closeRecent });
   wireWorkbenchLayout({ document, window, movePreview, canPreview: () => Boolean(upload && !busy && !$('preview').hidden && $('processing').hidden && familyStore.read(upload.id).canView),
-    openPreview: () => showingOriginal ? openOriginalPreview() : availableResult(currentResult) ? openLightbox(currentResult.id, 'single', $('preview')) : undefined });
+    openPreview: () => openLightbox(showingOriginal ? 'original' : currentResult?.id, 'preview', $('preview')) });
 
   $('carousel-prev').onclick=()=>movePreview(-1);$('carousel-next').onclick=()=>movePreview(1);
   $('color-close').onclick=$('color-cancel').onclick=()=>$('color-dialog').close();
