@@ -11,6 +11,7 @@ ai_workbench: true
 <div id="ai-workbench" class="aks-workbench" hidden>
 {% include ai-workbench.html %}
 </div>
+{% include ai-public-catalog.html %}
 <script>
   // Select the initial shell before decorative images or workbench code load.
   if (new URLSearchParams(location.search).has('color') || new URLSearchParams(location.search).has('colors')) {

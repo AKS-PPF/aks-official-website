@@ -6,6 +6,10 @@ const origin = new URL(process.env.CF_PAGES_URL || 'https://aks-official-staging
 if (!origin.hostname.endsWith('.pages.dev') && !['localhost', '127.0.0.1'].includes(origin.hostname)) throw new Error('Staging URL must be pages.dev or localhost');
 const temp = await mkdtemp(join(tmpdir(), 'aks-jekyll-config-'));
 try {
+  // Refresh generated photo metadata from the reviewed, committed source pin.
+  // Discovering a new upstream batch is a separate sync/PR, never a visitor GET.
+  const photos = spawnSync(process.execPath, ['scripts/car-thumbnails.mjs', '--locked'], { stdio: 'inherit' });
+  if (photos.status !== 0) throw new Error('Car-photo synchronization failed');
   const scoped = spawnSync(process.execPath, ['scripts/scope-ai-workbench.mjs'], { stdio: 'inherit' });
   if (scoped.status !== 0) throw new Error('Workbench stylesheet build failed');
   const config = join(temp, 'url.yml');
@@ -32,7 +36,7 @@ try {
   await harden('_site');
   await writeFile('_site/robots.txt', 'User-agent: *\nDisallow: /\n');
   // Prevent production form/API calls even on pages outside the catalog; keep static assets usable.
-  await writeFile('_site/_headers', '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: connect-src \'self\'; form-action \'self\'; frame-src \'none\'\n  Cache-Control: public, max-age=0, must-revalidate\n/assets/color-thumbnails/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/car-thumbnails/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+  await writeFile('_site/_headers', '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: connect-src \'self\'; form-action \'self\'; frame-src \'none\'\n  Cache-Control: public, max-age=0, must-revalidate\n/assets/color-thumbnails/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/car-thumbnails/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/ai-color-thumbnails/*\n  Cache-Control: public, max-age=31536000, immutable\n');
   // Advanced-mode Pages Function: only consumer API paths invoke the bridge.
   // Static pages keep their existing headers and free static-asset delivery.
   await writeFile('_site/_worker.js', await readFile('scripts/ai-staging-worker.js', 'utf8'));

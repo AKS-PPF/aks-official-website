@@ -1,5 +1,25 @@
 {
-  "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
-  "published": 15,
-  "missing": []
+  "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
+  "published": 18,
+  "missing": [],
+  "mappings": {
+    "GTPU-0001": "test.png",
+    "GTPU-0005": "GTPU-0005.jpg",
+    "GTPU-0035": "GTPU-0035.jpg",
+    "GTPU-0051": "GTPU-0051.jpg",
+    "GTPU-0052": "GTPU-0052.jpg",
+    "GTPU-0057": "GTPU-0057.jpg",
+    "GTPU-0074": "GTPU-0074.jpg",
+    "GTPU-0106": "GTPU-0106.jpg",
+    "GTPU-0124": "GTPU-0124.jpg",
+    "GTPU-0133": "GTPU-0133.jpg",
+    "GTPU-0135": "GTPU-0135.jpg",
+    "GTPU-0139": "GTPU-0139.jpg",
+    "GTPU-0208": "GTPU-0208.jpg",
+    "GTPU-0218": "GTPU-0218.jpg",
+    "GTPU-0301": "GTPU-0301.jpg",
+    "GTPU-0334": "GTPU-0334.jpg",
+    "GTPU-0353": "GTPU-0353.jpg",
+    "GTPU-0361": "GTPU-0361.jpg"
+  }
 }

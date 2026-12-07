@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build:staging": "node scripts/build-staging.mjs",
+    "photos:sync": "node scripts/car-thumbnails.mjs",
     "thumbnails": "node scripts/color-thumbnails.mjs && node scripts/car-thumbnails.mjs"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ export function canGenerateColor(config, color, cloud = false) {
   return color?.generationReady === true && !(cloud && config?.mode === 'real' && config.realEnabled !== true);
 }
 export function colorStatus(color) {
+  if (color.publicPreview === true) return '色卡預覽';
   if (color.referenceStatus === 'missing') return '缺少參考圖';
   return color.generationReady === true ? '素材已就緒' : '尚未啟用';
 }
@@ -76,13 +77,15 @@ export function createColorPicker({ document, colors, selectedId, onSelect, reve
   function updateEntry(entry, color) {
     entry.color = color; entry.button.disabled = locked;
     entry.button.setAttribute('aria-pressed', String(color.id === selectedId));
-    entry.button.setAttribute('data-readiness', color.generationReady ? 'ready' : color.referenceStatus === 'missing' ? 'missing' : 'inactive');
+    entry.button.setAttribute('data-readiness', color.publicPreview === true ? 'preview' : color.generationReady ? 'ready' : color.referenceStatus === 'missing' ? 'missing' : 'inactive');
     const name = color.displayName || color.name || color.id, status = colorStatus(color);
     [color.id, name, status].forEach((text, i) => setText(entry.labels[i], text));
     entry.button.setAttribute('aria-label', `${color.id} ${name}，${status}`);
     // Reuse the actual image node and src on selection, admission and unchanged catalog updates.
     // Only verified, same-origin public thumbnails; neutral fallback never guesses RGB.
-    const thumbnail = color.thumbnailUrl === `/api/colors/${color.id}/thumbnail` ? color.thumbnailUrl : null;
+    const publicThumbnail = /^GTPU-\d{4}$/.test(color.id) && typeof color.publicThumbnailUrl === 'string'
+      && new RegExp(`^/assets/ai-color-thumbnails/${color.id}/[a-f0-9]{16}\\.webp$`).test(color.publicThumbnailUrl) ? color.publicThumbnailUrl : null;
+    const thumbnail = publicThumbnail || (color.thumbnailUrl === `/api/colors/${color.id}/thumbnail` ? color.thumbnailUrl : null);
     if (thumbnail !== entry.thumbnail) {
       if (entry.image) { imageObserver?.unobserve(entry.image); entry.image.remove(); }
       entry.image = null; entry.thumbnail = thumbnail;
@@ -206,7 +209,12 @@ export function createColorPicker({ document, colors, selectedId, onSelect, reve
       if (observer) { observer.unobserve(sentinel); if (!locked && hasMore()) observer.observe(sentinel); }
     },
     select: selected,
-    update(nextColors) { if (!destroyed) { colors = nextColors; indexColors(); render(); } },
+    update(nextColors, { selectedId: nextSelectedId = selectedId } = {}) {
+      if (destroyed) return;
+      // Session/catalog completion upgrades the existing presentation. Keep the
+      // search, materialized batch, image nodes and native list position intact.
+      colors = nextColors; selectedId = nextSelectedId; indexColors(); render();
+    },
     destroy() {
       if (destroyed) return; destroyed = true;
       if (renderFrame !== null) cancelFrame?.(renderFrame);
