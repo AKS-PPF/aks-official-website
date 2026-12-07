@@ -1,0 +1,21 @@
+# Installation location (not installed in this change):
+# AKS-PPF/color-ppf-car-images/.github/workflows/notify-website-staging.yml
+# Installing it changes that repository's main branch and needs separate approval.
+name: Prepare website staging photo update
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.jpg'
+      - '**.jpeg'
+      - '**.png'
+      - '**.webp'
+      - '**.JPG'
+      - '**.JPEG'
+      - '**.PNG'
+      - '**.WEBP'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    uses: AKS-PPF/aks-official-website/.github/workflows/car-photo-sync.yml@staging

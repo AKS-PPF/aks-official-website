@@ -1,0 +1,1952 @@
+{
+  "sourceRepository": "AKS-PPF/aks-ai-platform",
+  "sourceVersion": "aks-display-20261125-v2",
+  "thumbnailMethod": "manually-approved-full-bleed-cropped-jpeg-192x192-srgb-webp82-no-ai-mutation",
+  "colors": {
+    "GTPU-0001": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0001/00cf20c699937fd4.webp",
+      "sha256": "00cf20c699937fd4f9be566c9c1c67e252d0aa72ce32867244ee097fe8d8e161",
+      "bytes": 1214
+    },
+    "GTPU-0002": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0002/e799c884e7b6ee38.webp",
+      "sha256": "e799c884e7b6ee38b329e856a99ea3b0b896d03284b63ea37f20d6b19678f726",
+      "bytes": 3836
+    },
+    "GTPU-0003": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0003/29b49e59b4872c39.webp",
+      "sha256": "29b49e59b4872c394e9388ba9363c588ec0073de72d5a14aa3787be2ffbdad1a",
+      "bytes": 3070
+    },
+    "GTPU-0004": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0004/d15d7191559885a5.webp",
+      "sha256": "d15d7191559885a5910cd3844ad72bec3d24fbc9f5d42b52b01bfd3afb1fec13",
+      "bytes": 1412
+    },
+    "GTPU-0005": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0005/39511cf27f66e48f.webp",
+      "sha256": "39511cf27f66e48f5bc3bf4a09dd4f3f2528d453e0583232c3be8f05ce149bf3",
+      "bytes": 1332
+    },
+    "GTPU-0006": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0006/9d2f77940a63643c.webp",
+      "sha256": "9d2f77940a63643cf377bd9a51cfe5b3d8ea4090ee7284d119127969506694b9",
+      "bytes": 2810
+    },
+    "GTPU-0007": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0007/b269a1504b3a85eb.webp",
+      "sha256": "b269a1504b3a85eb640c030d6c336b0240f201cc2e8be1d6df8c54a65eeefa28",
+      "bytes": 2082
+    },
+    "GTPU-0008": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0008/76cf0c5eb51e463e.webp",
+      "sha256": "76cf0c5eb51e463eae5d52ba5750c3ced74112e47a2eddd2df958bcea742fcf1",
+      "bytes": 3164
+    },
+    "GTPU-0009": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0009/8e827915f0ae0762.webp",
+      "sha256": "8e827915f0ae0762e1e82819044e782769094f8b27786c97efacf4744d68dc8e",
+      "bytes": 2258
+    },
+    "GTPU-0010": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0010/2ba263df3134669a.webp",
+      "sha256": "2ba263df3134669a998e349e66fe0bf5cd72033b8b7eb64fa2de2f07febc24e2",
+      "bytes": 1848
+    },
+    "GTPU-0012": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0012/b81cde7b468fd790.webp",
+      "sha256": "b81cde7b468fd790acbf6e2d5e9b79092b258c679714aede6b31b80c73ad3160",
+      "bytes": 4472
+    },
+    "GTPU-0013": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0013/9710b6400d5e3db0.webp",
+      "sha256": "9710b6400d5e3db08ce56d0d641aeae346fbe522971979f628b9f518154a10ac",
+      "bytes": 5634
+    },
+    "GTPU-0014": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0014/42b008888e3a3304.webp",
+      "sha256": "42b008888e3a33045628ec955d2b8dbd1d8f348111a5ca64d32f5e312c91ce99",
+      "bytes": 2160
+    },
+    "GTPU-0015": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0015/27c1dde73dab7abf.webp",
+      "sha256": "27c1dde73dab7abfc5a77ca2de0187e55b7ea13eed2e3090177cf2ddc16ae7f3",
+      "bytes": 2514
+    },
+    "GTPU-0016": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0016/b8e2b7b6a45439c6.webp",
+      "sha256": "b8e2b7b6a45439c6c90cc8bea16be02771477398c398881ec0e7110e33a55515",
+      "bytes": 1210
+    },
+    "GTPU-0017": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0017/8f0f0c9ac7ceedc4.webp",
+      "sha256": "8f0f0c9ac7ceedc402420d210a764a16802bb03dc106e60f125c9c200f5bddcf",
+      "bytes": 4602
+    },
+    "GTPU-0018": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0018/10c7a63057b45eef.webp",
+      "sha256": "10c7a63057b45eef6f92128078ee9397eec3f89236434341356b4944208a7507",
+      "bytes": 2202
+    },
+    "GTPU-0019": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0019/35d0e6c49fcfecb4.webp",
+      "sha256": "35d0e6c49fcfecb49478ce27170072393f3979218db20a81b42aa45aa83bf311",
+      "bytes": 2564
+    },
+    "GTPU-0020": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0020/be47616fc5f0117b.webp",
+      "sha256": "be47616fc5f0117b2a805db68dcecb124c3a2a700ca6679f94f79a82b8d618a9",
+      "bytes": 1238
+    },
+    "GTPU-0021": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0021/fcdad6e681d8abe5.webp",
+      "sha256": "fcdad6e681d8abe5442ac1f7b5d36b4d4ce45ced8ee8150835b533bf6ae7c090",
+      "bytes": 4608
+    },
+    "GTPU-0022": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0022/3ed30cc35cc2b45a.webp",
+      "sha256": "3ed30cc35cc2b45acdf0f6baf44ffde2808c4c0df406bf346751d3860e5faf17",
+      "bytes": 1010
+    },
+    "GTPU-0023": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0023/2800e2dcfcf58ec8.webp",
+      "sha256": "2800e2dcfcf58ec853deee4490ad8cf62c23a51163d787469f6607ae0befc2f3",
+      "bytes": 4404
+    },
+    "GTPU-0024": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0024/e5905e4cd2afe5a7.webp",
+      "sha256": "e5905e4cd2afe5a7fe9bfc8dee9f5deb314ca9a763bebe223f5a126b61d103ba",
+      "bytes": 2694
+    },
+    "GTPU-0025": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0025/d7cdf57431ac0bb0.webp",
+      "sha256": "d7cdf57431ac0bb052e64eaa1f2f7d6359300a820597e76cff65adeb3e736c4d",
+      "bytes": 2370
+    },
+    "GTPU-0026": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0026/8fe3ec34a8f151c9.webp",
+      "sha256": "8fe3ec34a8f151c9ef31a93e35b1b544c84d457d53f330ac111dd21cc795f5a2",
+      "bytes": 3822
+    },
+    "GTPU-0027": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0027/e38b4e4238efca96.webp",
+      "sha256": "e38b4e4238efca96b1146116d3717df72be5c01b0e07b488b34b04b152494741",
+      "bytes": 2952
+    },
+    "GTPU-0028": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0028/307175bba0055f47.webp",
+      "sha256": "307175bba0055f47272ee448d5ce21975035e6f8e55b29d2b58a760375d059fb",
+      "bytes": 2432
+    },
+    "GTPU-0029": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0029/34e4f0d0989f89e1.webp",
+      "sha256": "34e4f0d0989f89e1dce934b05803ef39f5c513b21d03ce67ee7573f33324dc7d",
+      "bytes": 1604
+    },
+    "GTPU-0030": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0030/6894cf82877a2e5d.webp",
+      "sha256": "6894cf82877a2e5ddf250e743a8d1f6f2941eb88db4191c0e9cd2ff30523763e",
+      "bytes": 1834
+    },
+    "GTPU-0031": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0031/b835ca7b696b9703.webp",
+      "sha256": "b835ca7b696b9703ec0b34b4d715d11a7cac9288fffed91013966c16bc150987",
+      "bytes": 3146
+    },
+    "GTPU-0033": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0033/e1ec1bd2b2344c2f.webp",
+      "sha256": "e1ec1bd2b2344c2f15a65987f4a775618f9b94cb5c96ce07b2611b3e7a936f37",
+      "bytes": 1030
+    },
+    "GTPU-0034": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0034/035bb8d5142b3eed.webp",
+      "sha256": "035bb8d5142b3eedb5aa3bfb368bac14aa92b1e9c8eb1a9269c1a4b3a0424d81",
+      "bytes": 2004
+    },
+    "GTPU-0035": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0035/5033c54742f81474.webp",
+      "sha256": "5033c54742f8147464170acaf3040d133ba1c4eb8864c5671ca087a17d89babf",
+      "bytes": 1640
+    },
+    "GTPU-0036": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0036/012cbf7c749f96ac.webp",
+      "sha256": "012cbf7c749f96ac9c7e8de0aec4413e9d7cc4509dd119a4b965e10b0894d334",
+      "bytes": 2998
+    },
+    "GTPU-0037": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0037/2f9c64fa24e0df1b.webp",
+      "sha256": "2f9c64fa24e0df1b06180075e3ff61912e2bad6f0eead18904f8f1621e8b4fdc",
+      "bytes": 3128
+    },
+    "GTPU-0039": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0039/6428a104da4411a4.webp",
+      "sha256": "6428a104da4411a41b41a3efdc1731abdba17cbc8a8fd83f0c293249d29266b6",
+      "bytes": 1636
+    },
+    "GTPU-0040": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0040/b5cc27c2f337d6e3.webp",
+      "sha256": "b5cc27c2f337d6e32c097d911ff17f34eb3238a8cf1b0379f49d32729062c844",
+      "bytes": 1922
+    },
+    "GTPU-0041": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0041/d35d6468fc84135f.webp",
+      "sha256": "d35d6468fc84135f3d40a40be83f898d5c67a3c8e58355eeca10c29c8ea6127c",
+      "bytes": 2330
+    },
+    "GTPU-0042": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0042/3f878ce8f04152d0.webp",
+      "sha256": "3f878ce8f04152d03ebb0f8708abd04e5364ec41844e64105be117488251b6fb",
+      "bytes": 3120
+    },
+    "GTPU-0043": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0043/d147f238ea7c0889.webp",
+      "sha256": "d147f238ea7c08892112fd55416d0d0a4efde16706b1d2b0ac3abb48e92fd47e",
+      "bytes": 1790
+    },
+    "GTPU-0044": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0044/b88fd3b94c59bf7a.webp",
+      "sha256": "b88fd3b94c59bf7a572a2f694978921cd3d2f59e04c73ca77c23ea1f5d01609c",
+      "bytes": 4402
+    },
+    "GTPU-0045": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0045/fc29c5e1df967a85.webp",
+      "sha256": "fc29c5e1df967a854d1f9910b4a844c018973b139b579e6cd992f74874a4b92e",
+      "bytes": 2174
+    },
+    "GTPU-0046": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0046/526e84185cf0d4f8.webp",
+      "sha256": "526e84185cf0d4f82dab03878b2cadb6ec879e212c256d7001db8fe7451d7cd4",
+      "bytes": 8818
+    },
+    "GTPU-0048": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0048/70c4c271163b9e81.webp",
+      "sha256": "70c4c271163b9e81494b97a5e3387dc1edafbf03233cfdf5421535df8031b2f5",
+      "bytes": 5194
+    },
+    "GTPU-0049": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0049/ca8fae4cb039e44d.webp",
+      "sha256": "ca8fae4cb039e44d01793a391ed8560eec85003691eacd097c3967c24598d4e1",
+      "bytes": 3294
+    },
+    "GTPU-0050": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0050/c7b3d44f232e39b2.webp",
+      "sha256": "c7b3d44f232e39b2d9ac259946cfe6b457cebdd261c9fdc17d636c3cf3723063",
+      "bytes": 2798
+    },
+    "GTPU-0051": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0051/60a4f4b889b321c2.webp",
+      "sha256": "60a4f4b889b321c21e0a46da86960f7efc6d10a740af4c9c967c4853527e0109",
+      "bytes": 1384
+    },
+    "GTPU-0052": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0052/304a4dff3a43d5fb.webp",
+      "sha256": "304a4dff3a43d5fb201e35b78924a23282e1f748a205ca49df98ed4d817b6bb1",
+      "bytes": 1296
+    },
+    "GTPU-0054": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0054/d086a26b588fc15f.webp",
+      "sha256": "d086a26b588fc15f424ae3246ea1e95ac2dac3e363a1e54171fc06f214a91c7d",
+      "bytes": 1448
+    },
+    "GTPU-0055": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0055/aaf6288041b89774.webp",
+      "sha256": "aaf6288041b897749d6ade0d1d0c77d4b7c747b026b7661aeb239899e678ebfe",
+      "bytes": 1568
+    },
+    "GTPU-0057": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0057/8671554763a3194f.webp",
+      "sha256": "8671554763a3194f2f0c7816c9dbc8645dbd2f476593fc3b0358d7b57921e757",
+      "bytes": 1592
+    },
+    "GTPU-0059": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0059/337d227497a2d0ad.webp",
+      "sha256": "337d227497a2d0ad8f23d9d52bb935c44f8516f7b5a6f85fbc53f728f042fc32",
+      "bytes": 2114
+    },
+    "GTPU-0060": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0060/e256224ecac96111.webp",
+      "sha256": "e256224ecac961116a0ac3cd7cf26dc29c5dfd0283147f7d4dfa0daa5acefe36",
+      "bytes": 6780
+    },
+    "GTPU-0061": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0061/fe806600276c6802.webp",
+      "sha256": "fe806600276c6802776287045bf0b9200982ea69622f083d96c96315481e7478",
+      "bytes": 2964
+    },
+    "GTPU-0062": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0062/4aabae5d596ba1d3.webp",
+      "sha256": "4aabae5d596ba1d3f2e4287ee70a22b827c6d832cb5d89d5d92b9c95aab8a94c",
+      "bytes": 3666
+    },
+    "GTPU-0063": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0063/0752dd494dd59307.webp",
+      "sha256": "0752dd494dd59307a245d405731c85e50b18b46f9ebf9481ff9b5df0159b6fcb",
+      "bytes": 4914
+    },
+    "GTPU-0064": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0064/85498e9ae1d69110.webp",
+      "sha256": "85498e9ae1d69110e35a374f563bca8074b545556424dc10d8dcef4f2bac8313",
+      "bytes": 3498
+    },
+    "GTPU-0065": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0065/62e67f71fcb7f998.webp",
+      "sha256": "62e67f71fcb7f998af0248c96513ed49351b1f0c7fbbad8aff592a59dc836643",
+      "bytes": 5422
+    },
+    "GTPU-0066": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0066/b679f8ec8a9cdd5f.webp",
+      "sha256": "b679f8ec8a9cdd5f1c09ea9e11e759ff9cace6fc0e6aa8c5def6b99f31b2d407",
+      "bytes": 5200
+    },
+    "GTPU-0067": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0067/183aab50b35edabf.webp",
+      "sha256": "183aab50b35edabf1fddc1af77ca2728073613c509e6c460675877e835e845a9",
+      "bytes": 4486
+    },
+    "GTPU-0068": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0068/76c049a8dceca357.webp",
+      "sha256": "76c049a8dceca35700230313b0e94a89bc1d537b7c1bd29cc6c722818eb0603e",
+      "bytes": 3164
+    },
+    "GTPU-0069": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0069/5595d2c2572b8977.webp",
+      "sha256": "5595d2c2572b8977eba3ec2f84f842811fe3b8b8466ffa2bf121bdb5be14313e",
+      "bytes": 2454
+    },
+    "GTPU-0070": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0070/3481a62445dc5b95.webp",
+      "sha256": "3481a62445dc5b955852b8ebdcbde7ab1b2729c486b841db4e52c9f2321650b7",
+      "bytes": 4656
+    },
+    "GTPU-0072": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0072/06a7682aa2230e70.webp",
+      "sha256": "06a7682aa2230e7003fd9c0901e48b010a1eb34e43865f12037dbf83ad8063ad",
+      "bytes": 5772
+    },
+    "GTPU-0074": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0074/5e466c236b053ba5.webp",
+      "sha256": "5e466c236b053ba566449fd4b6855d20b61987a4653015e7777fa4baa8cd58d7",
+      "bytes": 2718
+    },
+    "GTPU-0075": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0075/48d6195c8dafe015.webp",
+      "sha256": "48d6195c8dafe01576086d1b9fe85bc3643ded95f56ca78a098b23d1079fa59d",
+      "bytes": 1478
+    },
+    "GTPU-0076": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0076/9a1c177427d652a3.webp",
+      "sha256": "9a1c177427d652a35eead6842c1dceacb856635250ada7428b124d2094155fff",
+      "bytes": 4188
+    },
+    "GTPU-0077": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0077/b80a447e17533fe3.webp",
+      "sha256": "b80a447e17533fe34f2e66ee6baa480d815bacc8f1c025bc481e8a5588f08cda",
+      "bytes": 4352
+    },
+    "GTPU-0078": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0078/de7eeb7ae9567dfc.webp",
+      "sha256": "de7eeb7ae9567dfca98047242e1d4a2421c6f175bc1b0f66c7154cd3396e89e6",
+      "bytes": 3394
+    },
+    "GTPU-0079": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0079/afaca7594f32cd33.webp",
+      "sha256": "afaca7594f32cd3360a56d6055d578f40e2f3d095c5865cecb9a7ed8ec39592e",
+      "bytes": 8138
+    },
+    "GTPU-0081": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0081/791037a45f4f4cbd.webp",
+      "sha256": "791037a45f4f4cbda4f044faba951920c5af71d714875ae6ab1eabb4586ba99d",
+      "bytes": 1154
+    },
+    "GTPU-0082": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0082/73f938f8f053d49c.webp",
+      "sha256": "73f938f8f053d49cd51dc0cbbf98a60335fc03553be0ba3975930aae1574de8d",
+      "bytes": 2936
+    },
+    "GTPU-0083": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0083/34c789cef0224f5e.webp",
+      "sha256": "34c789cef0224f5ec26d267b235a9082ed4756ac1584441683624daa46f11f60",
+      "bytes": 4968
+    },
+    "GTPU-0087": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0087/62191dc487c6f542.webp",
+      "sha256": "62191dc487c6f542f364dcc962ce6734010e27d294acf20af8f87589440f1819",
+      "bytes": 5710
+    },
+    "GTPU-0088": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0088/b1b4765547d7d894.webp",
+      "sha256": "b1b4765547d7d894d9002bc389b84d2a37939bc3ed8fc6834beb7be463bffe0c",
+      "bytes": 5864
+    },
+    "GTPU-0089": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0089/6f35fb57e8e21622.webp",
+      "sha256": "6f35fb57e8e216229a1a66f2dfafb46902cd80c7e113b353e36db386b6157df5",
+      "bytes": 3618
+    },
+    "GTPU-0090": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0090/929d5c0ceb985176.webp",
+      "sha256": "929d5c0ceb985176041227e91178000e21dba35c9267f4c1440f636a5b4ef272",
+      "bytes": 3524
+    },
+    "GTPU-0091": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0091/69e9e73d7489554b.webp",
+      "sha256": "69e9e73d7489554b86bd76e4f9f1dc8de2d69958f94e8a62487eb685f2e74112",
+      "bytes": 1524
+    },
+    "GTPU-0092": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0092/4083820d9df91a54.webp",
+      "sha256": "4083820d9df91a54967fc3aa69f65a0ac80b5a0fceff6fc745a174d6dd92b539",
+      "bytes": 2058
+    },
+    "GTPU-0093": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0093/740aff876821a8a4.webp",
+      "sha256": "740aff876821a8a401ae400d564ce48fa5917e038d20b450dcb698269f02853d",
+      "bytes": 2074
+    },
+    "GTPU-0095": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0095/fe97f4b94b7d7e92.webp",
+      "sha256": "fe97f4b94b7d7e928f539c71f79c6707ae40018d3db1db4b7cc7109d16541839",
+      "bytes": 3146
+    },
+    "GTPU-0097": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0097/166cd896efa7e585.webp",
+      "sha256": "166cd896efa7e585040e67b848d7aed377650e67a68e124efadb733781467e46",
+      "bytes": 1040
+    },
+    "GTPU-0098": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0098/330e2efe52bf6713.webp",
+      "sha256": "330e2efe52bf6713e19618474c1e90b4d27f0b73ef747cc578391904e2ad193d",
+      "bytes": 1372
+    },
+    "GTPU-0099": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0099/4ea667dbd16f04bd.webp",
+      "sha256": "4ea667dbd16f04bd1d056bcb94bd07c278381d5584c516a2b7416324cfd39dda",
+      "bytes": 1146
+    },
+    "GTPU-0100": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0100/a8bcd01ab1a59fd5.webp",
+      "sha256": "a8bcd01ab1a59fd55e115a504767fd321e9de2f0d24654753f94954755c6f53a",
+      "bytes": 1804
+    },
+    "GTPU-0103": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0103/ebab6b7253b61d62.webp",
+      "sha256": "ebab6b7253b61d62645b2039106fb94a3495128f3053e373d12679ab04fe9564",
+      "bytes": 966
+    },
+    "GTPU-0104": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0104/83629e8147e0c059.webp",
+      "sha256": "83629e8147e0c059743d976cee21fe2bd48176b48666f4755503d50a2141b2e8",
+      "bytes": 6168
+    },
+    "GTPU-0106": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0106/568e526f7bbcc208.webp",
+      "sha256": "568e526f7bbcc2087a6a9af50f8e3581003cf6e5b1ac247f2b92156d2bc160c3",
+      "bytes": 5564
+    },
+    "GTPU-0108": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0108/698031b234a57bda.webp",
+      "sha256": "698031b234a57bda215ea524b59158a30f92aa3dbd7e8f2b884f5d5a442a8b56",
+      "bytes": 2504
+    },
+    "GTPU-0109": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0109/18d808f1e0ad3e59.webp",
+      "sha256": "18d808f1e0ad3e59a0bf6c8f305e7e7833f983e4dc6b2c5cb8ea9c6850930857",
+      "bytes": 3362
+    },
+    "GTPU-0110": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0110/00918f265075868c.webp",
+      "sha256": "00918f265075868c41a6cf52832cfeed63457c2908038ad8a84cf4db67f6f290",
+      "bytes": 2492
+    },
+    "GTPU-0111": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0111/19e01156f1a3d93b.webp",
+      "sha256": "19e01156f1a3d93bba56cc674198d241d2eaa7f7cd2e4d03b0e211a7eb4a5c2a",
+      "bytes": 1198
+    },
+    "GTPU-0112": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0112/55086bc07d0df915.webp",
+      "sha256": "55086bc07d0df915ccb6229f21700ed2f71f87719c96bd3d3df9bb2e1f4ad409",
+      "bytes": 2450
+    },
+    "GTPU-0113": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0113/0f793f388323b398.webp",
+      "sha256": "0f793f388323b398ce0b857f081024a9ffbbec303988d92807b7f55024430041",
+      "bytes": 1130
+    },
+    "GTPU-0114": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0114/8de57354e3618ab8.webp",
+      "sha256": "8de57354e3618ab8ee9fc5b880c6612180a5c5df9f282e9a67d9afef7addc438",
+      "bytes": 1470
+    },
+    "GTPU-0119": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0119/5847b009c74336d9.webp",
+      "sha256": "5847b009c74336d91924c18f33d60062372272ac48c33b60926bd546a6f61502",
+      "bytes": 3942
+    },
+    "GTPU-0120": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0120/c6a7366807d5ec7e.webp",
+      "sha256": "c6a7366807d5ec7e5b01d6670517fd332f3b32a07c8b1657cff8c398f0f947d1",
+      "bytes": 2006
+    },
+    "GTPU-0121": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0121/eb9beb6e3012b3fe.webp",
+      "sha256": "eb9beb6e3012b3fec817265c7be2c33ebfa0bd03bd4e8ce8594ee3649e903c88",
+      "bytes": 1496
+    },
+    "GTPU-0122": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0122/a65e96e3d8390c52.webp",
+      "sha256": "a65e96e3d8390c52a7c8099b34fe7305f9f35765ea3217abdad6b5b791c4574a",
+      "bytes": 1386
+    },
+    "GTPU-0123": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0123/db3e746b3f6988ab.webp",
+      "sha256": "db3e746b3f6988abf3295ccd2c0cd4206349418b4fedd23f8780aa9fff559fa6",
+      "bytes": 2478
+    },
+    "GTPU-0124": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0124/287fcdee3f94baf7.webp",
+      "sha256": "287fcdee3f94baf774dd1992bcd12fc2bbd7b89c114f83ba9bdf137f6af417df",
+      "bytes": 3242
+    },
+    "GTPU-0125": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0125/cdcd4256292cb05e.webp",
+      "sha256": "cdcd4256292cb05e7482b1a95fa2f57ae50486fca9a276786aa46f4c7ec9eba0",
+      "bytes": 5952
+    },
+    "GTPU-0126": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0126/1a2df8b2bba1fb34.webp",
+      "sha256": "1a2df8b2bba1fb34996f6e1dc7f5df8a4668837ac3732205d5cc848fa36df69a",
+      "bytes": 2962
+    },
+    "GTPU-0127": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0127/9a0fe2ea3935c11d.webp",
+      "sha256": "9a0fe2ea3935c11dcb434ff3ed6f1cefef1696ecf860ab79eaa1a3ec0f359f97",
+      "bytes": 4168
+    },
+    "GTPU-0128": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0128/d81022ffcc95f140.webp",
+      "sha256": "d81022ffcc95f140c98eee3894b3652006b4f7e438f6a2d4c1f1fc23d580aa09",
+      "bytes": 2762
+    },
+    "GTPU-0129": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0129/770e31ace353950a.webp",
+      "sha256": "770e31ace353950af180e0299d0e2fd008fb811c5ac7fa242946d21a31428c67",
+      "bytes": 3372
+    },
+    "GTPU-0130": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0130/b08f28faa244efd8.webp",
+      "sha256": "b08f28faa244efd88abd2c698dbe13720d6dae397e913b687d82a6c581cf2893",
+      "bytes": 5676
+    },
+    "GTPU-0131": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0131/ea8dd0522188424d.webp",
+      "sha256": "ea8dd0522188424dd94e87d602de05862c909c28747ca585c4144beac0045c40",
+      "bytes": 1732
+    },
+    "GTPU-0132": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0132/7abb8b8739b3d216.webp",
+      "sha256": "7abb8b8739b3d216ca6a8d239f7a5457a600d10b1539c52d0a97209cce3d1d35",
+      "bytes": 2050
+    },
+    "GTPU-0133": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0133/d6ce7262e06b3491.webp",
+      "sha256": "d6ce7262e06b34916c2ab81af097aa699d22119b14ac57bb836ecfa7e0bb069e",
+      "bytes": 1548
+    },
+    "GTPU-0135": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0135/5420913ea47f79e9.webp",
+      "sha256": "5420913ea47f79e99a010c30d24405cffe6c30ded789eb6872ecd2637cf01954",
+      "bytes": 6048
+    },
+    "GTPU-0136": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0136/a823e35216053f6d.webp",
+      "sha256": "a823e35216053f6dd8571c0ac4b24f67968d1fbd4103145ec42b2d10ef69f8f7",
+      "bytes": 5420
+    },
+    "GTPU-0137": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0137/21a3a8dd7ae976df.webp",
+      "sha256": "21a3a8dd7ae976df574097751553f3e024513c5ccb33a9b8224ffb944bf0d953",
+      "bytes": 6410
+    },
+    "GTPU-0138": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0138/41d3ae1fe7280e0e.webp",
+      "sha256": "41d3ae1fe7280e0e4a211f6878c7c8623942f4c5ee067489f65510109a9749b3",
+      "bytes": 6098
+    },
+    "GTPU-0139": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0139/597ef9eab2c4063e.webp",
+      "sha256": "597ef9eab2c4063e73f69f023ffb7341e9a432f3da92f3e817c5168de4f5215e",
+      "bytes": 3432
+    },
+    "GTPU-0141": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0141/9239f85ff1bbf704.webp",
+      "sha256": "9239f85ff1bbf704057249643125fa0d58d8b8996e47715b2eab2fe3088f96a3",
+      "bytes": 2180
+    },
+    "GTPU-0144": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0144/645862de157c4bd5.webp",
+      "sha256": "645862de157c4bd558b5f3071de3a0844f773f47fd1f3f3ed0efde6ba2cee75e",
+      "bytes": 1766
+    },
+    "GTPU-0145": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0145/e6b8f4a92d8e3df8.webp",
+      "sha256": "e6b8f4a92d8e3df883f58c283497b1a3af0e97e21159c8547a862d29a8ca11b1",
+      "bytes": 1516
+    },
+    "GTPU-0146": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0146/2b2eb8b09535841f.webp",
+      "sha256": "2b2eb8b09535841fe7ac6c1d06dacf1fefac12b433a82eae1b99a4490284713f",
+      "bytes": 1208
+    },
+    "GTPU-0147": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0147/01e89cc37b20f92c.webp",
+      "sha256": "01e89cc37b20f92c1dc1c41b6a26217f8a13320514e82d3ece6fb5f23330002a",
+      "bytes": 1312
+    },
+    "GTPU-0148": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0148/896e1c4a24a0c359.webp",
+      "sha256": "896e1c4a24a0c359f11661bd34db146e2e0bb9de444c9b1828bd8f4dc174858b",
+      "bytes": 1896
+    },
+    "GTPU-0149": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0149/3a41f169686f98f7.webp",
+      "sha256": "3a41f169686f98f7646bfe6f5778bfe64cc3b43504f6ba6c9421b8cf4ce6d8a1",
+      "bytes": 1508
+    },
+    "GTPU-0150": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0150/2f932b3124e2d13c.webp",
+      "sha256": "2f932b3124e2d13c598494de10dcd88b93154102e47743a052d6a636dbd399b7",
+      "bytes": 8300
+    },
+    "GTPU-0151": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0151/10b6a11ff4d5cf28.webp",
+      "sha256": "10b6a11ff4d5cf288812bc9da140b3a7b640da6f3762013cc595b7dd94ce9e54",
+      "bytes": 1892
+    },
+    "GTPU-0152": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0152/4e6f08e4c8f7caf3.webp",
+      "sha256": "4e6f08e4c8f7caf37dd206b0671912f8c80e8d60e59fbf98c95161d54ca71ee9",
+      "bytes": 2466
+    },
+    "GTPU-0153": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0153/370fdf01514adbcc.webp",
+      "sha256": "370fdf01514adbcc6c99c794b275e7498f34e363ab501641894fd1b24a3d1007",
+      "bytes": 1558
+    },
+    "GTPU-0154": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0154/dc4095f52c578950.webp",
+      "sha256": "dc4095f52c578950aa0cc24678f7e8a0bd662813350fe0088ba168e605a89d8f",
+      "bytes": 1350
+    },
+    "GTPU-0155": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0155/55a2508060edc5d0.webp",
+      "sha256": "55a2508060edc5d08ce7ed9015d99f5ee9fa103610fe838a67ad2caa932567df",
+      "bytes": 1980
+    },
+    "GTPU-0156": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0156/c6336ecbfa3ba0bc.webp",
+      "sha256": "c6336ecbfa3ba0bcb8aa830bf3434adc73ce56115c320a989648cbcce3faa13c",
+      "bytes": 2534
+    },
+    "GTPU-0157": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0157/4c6523b62f0163a8.webp",
+      "sha256": "4c6523b62f0163a8373ed0e26ea15d3658b0a90d7242673cc4adc7c425427ad0",
+      "bytes": 1154
+    },
+    "GTPU-0158": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0158/2ef183cbe9f08e05.webp",
+      "sha256": "2ef183cbe9f08e052b12b7203c03c0cb84bcdb96bcab514761a5dd8c1ad14555",
+      "bytes": 11638
+    },
+    "GTPU-0159": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0159/3cd244509514a731.webp",
+      "sha256": "3cd244509514a731ee847e3e01390fc9bf9159828055a0e2ac22d8cf54a30230",
+      "bytes": 3598
+    },
+    "GTPU-0160": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0160/d7ff34fa942a084b.webp",
+      "sha256": "d7ff34fa942a084b909a1e9aa99fb12c2789c0d29a57453b27e14df9d904404c",
+      "bytes": 2820
+    },
+    "GTPU-0161": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0161/35754ade8c801464.webp",
+      "sha256": "35754ade8c8014644400e2e7824d472384de0a2dd30c04b67166bef14e6d40ba",
+      "bytes": 11786
+    },
+    "GTPU-0162": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0162/77746f7ac76f062f.webp",
+      "sha256": "77746f7ac76f062f9a049bbedc73c708608cfa34cde7cdbcbe650cd205e2975c",
+      "bytes": 5254
+    },
+    "GTPU-0163": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0163/5aaab4349675aef1.webp",
+      "sha256": "5aaab4349675aef160a5fa06df3247572a1e546476b620a6c751c3d2993fed62",
+      "bytes": 1184
+    },
+    "GTPU-0164": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0164/93eb6c7fa88efcf4.webp",
+      "sha256": "93eb6c7fa88efcf42a28b3af46f3cfeba51ddffb350f2db639155d0cfdc3f486",
+      "bytes": 3326
+    },
+    "GTPU-0165": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0165/2a3aaad77db235dc.webp",
+      "sha256": "2a3aaad77db235dc92027f76454c89bb060036c8476f3f6a468b359f451eb074",
+      "bytes": 1038
+    },
+    "GTPU-0167": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0167/4ab00594bb5bb54c.webp",
+      "sha256": "4ab00594bb5bb54cf9c56dc8016ba93addc5a622cd8c932d944ad224456ff0c5",
+      "bytes": 3498
+    },
+    "GTPU-0168": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0168/e4844ffe65ce5bb9.webp",
+      "sha256": "e4844ffe65ce5bb9229693705798edc0b81011a9838a8c30e45ee5d9efef9a00",
+      "bytes": 2690
+    },
+    "GTPU-0169": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0169/85491fbfc9ce6592.webp",
+      "sha256": "85491fbfc9ce659284cd7e6ef44c98eaf32b3cee001de95d8ed727d9dfe57bd4",
+      "bytes": 1946
+    },
+    "GTPU-0170": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0170/994df91722794e6c.webp",
+      "sha256": "994df91722794e6ce735bc7247c70a577e1fe039cb817b305726994a8f622a83",
+      "bytes": 2116
+    },
+    "GTPU-0171": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0171/5265e523e7ab4098.webp",
+      "sha256": "5265e523e7ab4098c887adcafa5cd20e3509833493a1a7c83fd8ed274b0e58f0",
+      "bytes": 2034
+    },
+    "GTPU-0172": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0172/301e3b66e8aa4d22.webp",
+      "sha256": "301e3b66e8aa4d22132c1a73dcd8db28ff837333c6cc5284e323d1e87abdc77d",
+      "bytes": 1180
+    },
+    "GTPU-0174": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0174/1a3c7fca89516a48.webp",
+      "sha256": "1a3c7fca89516a489e7e50a2cc88ce604cde5e5e4dd1a23374e4a7f50e86ad1a",
+      "bytes": 2558
+    },
+    "GTPU-0175": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0175/3c17635c3dd416d9.webp",
+      "sha256": "3c17635c3dd416d9633080570d58c80a2bd73793d887d47da51e325c78f7c781",
+      "bytes": 2534
+    },
+    "GTPU-0176": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0176/c24e54e6fcc5f25f.webp",
+      "sha256": "c24e54e6fcc5f25fcf867d49c9b54c5c50b324fe7089ac7f3c495906eba1fba2",
+      "bytes": 2502
+    },
+    "GTPU-0177": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0177/7ccf14cf836fc4f4.webp",
+      "sha256": "7ccf14cf836fc4f48d6ddfb977e2fc2f8bf313ba931d5138a3d8c854686b6e45",
+      "bytes": 1846
+    },
+    "GTPU-0178": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0178/26d7f4290313cd56.webp",
+      "sha256": "26d7f4290313cd5653b5d1c7f0f90fa7248315cd2c203309ddc2fcfed4a01ffd",
+      "bytes": 2506
+    },
+    "GTPU-0179": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0179/475056903367431b.webp",
+      "sha256": "475056903367431b52f3093c095311932fd31daf911ef98b3aa4cd2919ff5b0c",
+      "bytes": 3384
+    },
+    "GTPU-0181": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0181/01133b635c139991.webp",
+      "sha256": "01133b635c1399918c42030b12ae24ad261d61da1951e3cc8d1a3a4f57baa5e9",
+      "bytes": 1368
+    },
+    "GTPU-0182": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0182/1af5e8833ebc765f.webp",
+      "sha256": "1af5e8833ebc765fd57c554890a937ed0936b1823e0a121bfc6ee817bd247b6c",
+      "bytes": 3530
+    },
+    "GTPU-0183": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0183/5fa53c1e92798fc1.webp",
+      "sha256": "5fa53c1e92798fc178cfd6d506b6782ef3aad4397db24d8754fcf0b5c8b935f9",
+      "bytes": 2104
+    },
+    "GTPU-0184": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0184/f137d2147ce67631.webp",
+      "sha256": "f137d2147ce676314203f136cf528e35f979f11b8c6f5cb129407296bacf54f1",
+      "bytes": 1570
+    },
+    "GTPU-0185": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0185/bb7ae1f7cdd65b37.webp",
+      "sha256": "bb7ae1f7cdd65b37f06b423b41ef8662d5b94127dc54c66e8ca67b3881407ea9",
+      "bytes": 1446
+    },
+    "GTPU-0186": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0186/b0d3c9feefb9c209.webp",
+      "sha256": "b0d3c9feefb9c209d4f72ea264cf2dc18c1f8b3479af5da52ec131aa1f914ea3",
+      "bytes": 2120
+    },
+    "GTPU-0187": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0187/199af6dd25b622d9.webp",
+      "sha256": "199af6dd25b622d97bd1abe1951d9f7008c0eee5697049630811690fee0d077d",
+      "bytes": 1568
+    },
+    "GTPU-0188": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0188/34edaba6f1a9c216.webp",
+      "sha256": "34edaba6f1a9c216c110754e5d06f41eb93fad9dbe8426642b60f31dbd6e9bb7",
+      "bytes": 1320
+    },
+    "GTPU-0189": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0189/04652998487e8d01.webp",
+      "sha256": "04652998487e8d01e1478b2065d3a8f551ae96d2c506c87a9d44164c59ea92e4",
+      "bytes": 1834
+    },
+    "GTPU-0190": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0190/8c2b5a59a055b627.webp",
+      "sha256": "8c2b5a59a055b627eda22c00924252d33acc8afaa4c9d2a861759acab682b6d3",
+      "bytes": 2450
+    },
+    "GTPU-0191": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0191/a083805d0e03b664.webp",
+      "sha256": "a083805d0e03b664ec0a51f3435e4ddf5a8b96a3fe81428e7855c1958975ffda",
+      "bytes": 1602
+    },
+    "GTPU-0192": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0192/7a619d17dee3a891.webp",
+      "sha256": "7a619d17dee3a89185c2bcd454bc943ee2553bbbd924e4f1dab5bc3e453bfd63",
+      "bytes": 1880
+    },
+    "GTPU-0193": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0193/c9b7b2ea72a47c34.webp",
+      "sha256": "c9b7b2ea72a47c3499197fd36d3802613fdfdc2e0360e630c67e166a660a8b66",
+      "bytes": 1792
+    },
+    "GTPU-0194": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0194/c4293de839c21ea4.webp",
+      "sha256": "c4293de839c21ea412de22b019d37330f05f50e5f368cbbdcfdbd6cee40279d3",
+      "bytes": 3210
+    },
+    "GTPU-0195": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0195/aa3bbd5fc2d15401.webp",
+      "sha256": "aa3bbd5fc2d1540141cc305cc2a2110c2360ca8a4fc74104f41d3932430af733",
+      "bytes": 848
+    },
+    "GTPU-0196": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0196/251b08799748c66a.webp",
+      "sha256": "251b08799748c66a9c6a6797b8b6fde2efa98648f985eb0539f9255af0187f8d",
+      "bytes": 1552
+    },
+    "GTPU-0197": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0197/26037e882431a00e.webp",
+      "sha256": "26037e882431a00e54740b97abd8bc1b80912a0709422c09d28df8e541083a1e",
+      "bytes": 1114
+    },
+    "GTPU-0199": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0199/acc864dd0ec98f3e.webp",
+      "sha256": "acc864dd0ec98f3e357d2869611041fc639a4c044766febfe6b516df58beec52",
+      "bytes": 1338
+    },
+    "GTPU-0200": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0200/f2253c4baa4041f6.webp",
+      "sha256": "f2253c4baa4041f6276c9bb7c961a940adf2fe53d62cff9ee7fa5410000ff842",
+      "bytes": 1476
+    },
+    "GTPU-0201": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0201/cd60c159f4727037.webp",
+      "sha256": "cd60c159f4727037bc558c6def0873651c56d5ce5f656e1d19b12454104dbe22",
+      "bytes": 1500
+    },
+    "GTPU-0203": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0203/3ff067add58d6852.webp",
+      "sha256": "3ff067add58d6852ebfc395aa43c63ea5e91094eaad674aba66fe94b93492c15",
+      "bytes": 1862
+    },
+    "GTPU-0204": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0204/4a00b15c89164d4a.webp",
+      "sha256": "4a00b15c89164d4a74627945086ef3cf2e3a94810247def6834d706843cb9661",
+      "bytes": 1474
+    },
+    "GTPU-0205": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0205/7de8410ca75baec5.webp",
+      "sha256": "7de8410ca75baec579dfa288c3130a16d3643e0907b829824ee3005483e1e846",
+      "bytes": 1066
+    },
+    "GTPU-0206": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0206/04afc83beac405b0.webp",
+      "sha256": "04afc83beac405b0c718b7d6a30a4add3dd58fd4f21af3f4cf422d86dfecbc9d",
+      "bytes": 1310
+    },
+    "GTPU-0207": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0207/9694e4572b03fa3e.webp",
+      "sha256": "9694e4572b03fa3e6b5e0100d92ce906d819c34fb5d8fef98241a1ba7a191e6f",
+      "bytes": 828
+    },
+    "GTPU-0208": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0208/fe7772e29bbc6005.webp",
+      "sha256": "fe7772e29bbc60051636fcef1551de0b83d3e42670d9a39c3a4ded2752560f8c",
+      "bytes": 1364
+    },
+    "GTPU-0209": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0209/37aa15aa312a2ddf.webp",
+      "sha256": "37aa15aa312a2ddf95976f6f6763e5a22c2e57d5758912339e60b93907f718ef",
+      "bytes": 1214
+    },
+    "GTPU-0211": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0211/33401e2737c87725.webp",
+      "sha256": "33401e2737c87725f6226d7974b4fd9fd0f0a15215bd5b0c4a5f8f17338e2927",
+      "bytes": 4934
+    },
+    "GTPU-0212": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0212/761708ef16d31298.webp",
+      "sha256": "761708ef16d31298a027d9f8c129be743825da82b0fa348089517d1069d12958",
+      "bytes": 2576
+    },
+    "GTPU-0213": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0213/334e67f0e5be2904.webp",
+      "sha256": "334e67f0e5be29041b0395018c68bbe845635d466998ce82d891cddc129c4208",
+      "bytes": 3374
+    },
+    "GTPU-0215": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0215/4937fd60352515c4.webp",
+      "sha256": "4937fd60352515c4cc0d0dd8777036550e78bf4118d9636ec0db67ad9483506f",
+      "bytes": 2134
+    },
+    "GTPU-0216": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0216/72947327c99af84b.webp",
+      "sha256": "72947327c99af84bdaac26e8d2ae543346a104acb02334acf6f8315c247d3c94",
+      "bytes": 3608
+    },
+    "GTPU-0217": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0217/7016c8ebcd7b285a.webp",
+      "sha256": "7016c8ebcd7b285a867a9281e0522423841dcc3648d2e9ae4053b8404d3c24f2",
+      "bytes": 2278
+    },
+    "GTPU-0218": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0218/02caf6a7ebc0be3e.webp",
+      "sha256": "02caf6a7ebc0be3e4497b692d7eb1f65fdeb6a50b5de3a334407166976891a46",
+      "bytes": 3068
+    },
+    "GTPU-0219": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0219/e3943909944de607.webp",
+      "sha256": "e3943909944de6071422451a495c1f6052d78279e3025e438fc8af71e33af64d",
+      "bytes": 1832
+    },
+    "GTPU-0220": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0220/5a0eb3957ba6a988.webp",
+      "sha256": "5a0eb3957ba6a9881c806fad1e3982096a8ec6b9f805ed93936a5bebe2225f58",
+      "bytes": 1144
+    },
+    "GTPU-0221": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0221/357f3de73b013e69.webp",
+      "sha256": "357f3de73b013e697f014889ad547af82d2782ab7f3f780b7518ba961e4fb4cc",
+      "bytes": 1386
+    },
+    "GTPU-0222": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0222/8f20783cd0c87ee0.webp",
+      "sha256": "8f20783cd0c87ee06ef8a420ec9ec0217b6ed890df67ddde719606d9acf1af85",
+      "bytes": 1808
+    },
+    "GTPU-0224": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0224/e0361c71a62b7e74.webp",
+      "sha256": "e0361c71a62b7e7465745658c3e104ce0706d2fa2e45b13c8252c646c3dfa441",
+      "bytes": 1816
+    },
+    "GTPU-0225": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0225/1779dc3aee120b93.webp",
+      "sha256": "1779dc3aee120b93f5bf469e894b15d5ef2769b548d41c5ede78aee4ba966e8e",
+      "bytes": 2578
+    },
+    "GTPU-0226": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0226/b8f0b24eccea7140.webp",
+      "sha256": "b8f0b24eccea71403716dcf00b5c9d8a012832e78047a4de7d59e4d45ad38545",
+      "bytes": 3278
+    },
+    "GTPU-0227": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0227/f7f13d211f6eacbf.webp",
+      "sha256": "f7f13d211f6eacbf66388c2ef2535ce28669889a1dec65d24e02ad800731bc2d",
+      "bytes": 3330
+    },
+    "GTPU-0228": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0228/9db6a8171c053f08.webp",
+      "sha256": "9db6a8171c053f08c5e764e6de492ea4b0bf68d71c426f9a9ea6a5e7d5b1d083",
+      "bytes": 1496
+    },
+    "GTPU-0229": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0229/6d7559785d9ed776.webp",
+      "sha256": "6d7559785d9ed7764187d071c98062701ad592e8f97a0b1563c8e36a948ccb13",
+      "bytes": 1710
+    },
+    "GTPU-0230": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0230/4f6fc45219ca6784.webp",
+      "sha256": "4f6fc45219ca678412589c20d7edb302490d312e44716fee2f50276cf5ea2986",
+      "bytes": 1742
+    },
+    "GTPU-0232": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0232/584766f22b33d1bc.webp",
+      "sha256": "584766f22b33d1bc824344199ff3ddfab4f70ba56834e9af32787c4b723956b8",
+      "bytes": 2190
+    },
+    "GTPU-0233": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0233/81322e77d0d94c02.webp",
+      "sha256": "81322e77d0d94c025b1fe896079e05fb5ca28abc634a4c0673ff84d09a79dcd8",
+      "bytes": 4886
+    },
+    "GTPU-0236": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0236/b17c155d4a8561b8.webp",
+      "sha256": "b17c155d4a8561b82d8557f36f6ab6647812c894188e1f16bc6ebcf713df297b",
+      "bytes": 1914
+    },
+    "GTPU-0237": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0237/c01c4345c7c2a1f1.webp",
+      "sha256": "c01c4345c7c2a1f1614176e47d5df2c665b1823d514e3b4ec0de338fd6b56a20",
+      "bytes": 1506
+    },
+    "GTPU-0238": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0238/7678a2108c02ef8b.webp",
+      "sha256": "7678a2108c02ef8bf8bc82f204cec3243539883cc8ac22d5d9081d8274afe424",
+      "bytes": 1312
+    },
+    "GTPU-0240": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0240/6c26f4eae7479554.webp",
+      "sha256": "6c26f4eae7479554eb1ee9d203301ebb07d174d68b796842f2c6bf2d4b469f16",
+      "bytes": 2288
+    },
+    "GTPU-0241": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0241/96a67938767c6031.webp",
+      "sha256": "96a67938767c60315123edd07d663f4e3c00ff6f9535772287ac527ef35e5646",
+      "bytes": 1860
+    },
+    "GTPU-0242": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0242/25564d63fc78cf38.webp",
+      "sha256": "25564d63fc78cf389906963a83a8b448f499906339f2e7e71cfb534086fd6537",
+      "bytes": 2506
+    },
+    "GTPU-0243": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0243/f9b3a7be3da9adb3.webp",
+      "sha256": "f9b3a7be3da9adb3690a3fd87c884fc4408586bf1006b3193cac5accdf9d5aec",
+      "bytes": 3698
+    },
+    "GTPU-0244": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0244/ee5033ab253f8ab6.webp",
+      "sha256": "ee5033ab253f8ab66089dbc7bdbbe81f9a1b10068b5e5fdaf8a4c448c0fd8696",
+      "bytes": 3564
+    },
+    "GTPU-0245": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0245/15a6e92041f3ac6c.webp",
+      "sha256": "15a6e92041f3ac6c3c614a5b9796765ec75b3337fdb0ab7614974f6ed634c149",
+      "bytes": 4630
+    },
+    "GTPU-0246": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0246/c21202b76929a24a.webp",
+      "sha256": "c21202b76929a24a876675ac9b48e574fc138f47279864c9edf1db1d07d8d4ca",
+      "bytes": 4434
+    },
+    "GTPU-0247": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0247/73da27539d83b229.webp",
+      "sha256": "73da27539d83b22967bb7fcdb99cd02db9a77f1c5e2de261c38c9b647c8bede4",
+      "bytes": 2658
+    },
+    "GTPU-0249": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0249/225c5ad8b54e257a.webp",
+      "sha256": "225c5ad8b54e257ae1e37e1386f2c1b6b4c71fa25f231a901968f0ae2b30de63",
+      "bytes": 4556
+    },
+    "GTPU-0250": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0250/3b0263eaf3566e43.webp",
+      "sha256": "3b0263eaf3566e43fb02b0f7526bfb64846842d5c09ec94433cfd5223f910757",
+      "bytes": 7492
+    },
+    "GTPU-0251": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0251/9479cf582cc09858.webp",
+      "sha256": "9479cf582cc098589be58e8f5318f7fa8827a5cf9f6a78eb914d3ab3eee88507",
+      "bytes": 4884
+    },
+    "GTPU-0252": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0252/46cb4afc808d5e06.webp",
+      "sha256": "46cb4afc808d5e06b4982ba5c58bd7fe9972717f6392c9be40cb51f9fc081748",
+      "bytes": 2338
+    },
+    "GTPU-0253": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0253/cc6e6690c9417d81.webp",
+      "sha256": "cc6e6690c9417d8180874ed45c3f7742841e6834e498eb181a6e4cf58f0b7766",
+      "bytes": 2036
+    },
+    "GTPU-0254": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0254/4eba7dcbe553cdc7.webp",
+      "sha256": "4eba7dcbe553cdc7c4a745818c21c6c3c7de1ed31b3212373c885262e58aa85d",
+      "bytes": 4638
+    },
+    "GTPU-0255": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0255/3cd1977456a2a26e.webp",
+      "sha256": "3cd1977456a2a26e6ca91e31e988dd70f7b367c96aff22016643a9d9e711455b",
+      "bytes": 3526
+    },
+    "GTPU-0256": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0256/d8a1da1d1066cdae.webp",
+      "sha256": "d8a1da1d1066cdaef2da2105655776ab98ed5431fe34076f3e1461544114e81d",
+      "bytes": 6108
+    },
+    "GTPU-0257": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0257/8470218cb040d28d.webp",
+      "sha256": "8470218cb040d28d13b54d2cc165056c2dd56d315bb083e63314fb17e3add304",
+      "bytes": 7142
+    },
+    "GTPU-0258": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0258/73a7b3249460b599.webp",
+      "sha256": "73a7b3249460b5998a86a06ded771e76bd9998c2d3ef888a7eecfe69d78fc809",
+      "bytes": 4710
+    },
+    "GTPU-0259": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0259/e4089bb2373e15a0.webp",
+      "sha256": "e4089bb2373e15a0e9fe39c1653f79dbb881385df66c2569cfc2a1df0eeeed3f",
+      "bytes": 2580
+    },
+    "GTPU-0260": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0260/2242e7fd25e61e0c.webp",
+      "sha256": "2242e7fd25e61e0ce136d4c37fc44b36b01b50aa27d6db0739cd65e4e85f9c5e",
+      "bytes": 5410
+    },
+    "GTPU-0261": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0261/01b2926eed5b0042.webp",
+      "sha256": "01b2926eed5b0042a245ed0f12624ccab031fb3fc55febcb107a46172321aa87",
+      "bytes": 4080
+    },
+    "GTPU-0262": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0262/c6ddcf0dce1b44dd.webp",
+      "sha256": "c6ddcf0dce1b44dda8952d33f71b8b334facbf4025535894f1557a28d6cdff75",
+      "bytes": 4546
+    },
+    "GTPU-0263": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0263/6bd0c55524860f28.webp",
+      "sha256": "6bd0c55524860f28b6d7dbb059013499ca491661c62c27a620e32862db02741f",
+      "bytes": 4236
+    },
+    "GTPU-0265": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0265/b8a20a57da556492.webp",
+      "sha256": "b8a20a57da556492940e401c1ff2a70605ffdac1fbc1624b21d721ce43615323",
+      "bytes": 4176
+    },
+    "GTPU-0266": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0266/c8f97a9dc7f5717d.webp",
+      "sha256": "c8f97a9dc7f5717dcea48216e972d9cd49ad259ed1213b4823ce0eec85837dd1",
+      "bytes": 10770
+    },
+    "GTPU-0267": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0267/3e761ddcac903250.webp",
+      "sha256": "3e761ddcac9032507798c30ea3f6c3be7b33f07db73590c4c8d77dda6e65545d",
+      "bytes": 3694
+    },
+    "GTPU-0268": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0268/d5aef42c7960a9c9.webp",
+      "sha256": "d5aef42c7960a9c990118c063da1b98ed80508ad40edc75b6850726e5b6655ac",
+      "bytes": 6344
+    },
+    "GTPU-0269": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0269/50198710477ffc21.webp",
+      "sha256": "50198710477ffc21532edd9498753dd3525065eeb45b30630a0e52c76725cc42",
+      "bytes": 1320
+    },
+    "GTPU-0270": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0270/39a822f5437f0bcc.webp",
+      "sha256": "39a822f5437f0bcce0c34471518bebe3e7efc4ebb7bba4b2c2eda6f2b7219d88",
+      "bytes": 2172
+    },
+    "GTPU-0271": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0271/29842fc4580abca7.webp",
+      "sha256": "29842fc4580abca7dcbe4a9a862e173084790fec11ecbb871d512ce8134315f8",
+      "bytes": 5380
+    },
+    "GTPU-0272": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0272/e465194214cc4d20.webp",
+      "sha256": "e465194214cc4d20459603e9572e6d3640cc44688892d0b9590b3fe62203819a",
+      "bytes": 1516
+    },
+    "GTPU-0273": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0273/4268af6b324505f4.webp",
+      "sha256": "4268af6b324505f48de6bb7c6a4f3e7ebe44f833527962c278b5e9e72de668d5",
+      "bytes": 6050
+    },
+    "GTPU-0274": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0274/ea478960db62818c.webp",
+      "sha256": "ea478960db62818c35742de378222f2a6e53dcb457cfb780ff1a6bf383abb9c8",
+      "bytes": 4622
+    },
+    "GTPU-0275": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0275/e5980267829e5b43.webp",
+      "sha256": "e5980267829e5b43673b3434c4b9903188aace8e871d7944053d7fd3a7477a53",
+      "bytes": 1938
+    },
+    "GTPU-0276": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0276/ad2a43c3cc2a3a29.webp",
+      "sha256": "ad2a43c3cc2a3a295459d51eeb3bd6bf3c9f091a3ebb01f9a65784dfbbc1b99b",
+      "bytes": 3406
+    },
+    "GTPU-0277": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0277/14c8c2032f0e9d54.webp",
+      "sha256": "14c8c2032f0e9d540a500a1aa8091d39ea657d4deab4c09ee8870278be7a6f3a",
+      "bytes": 1198
+    },
+    "GTPU-0278": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0278/8c79c775c21b9518.webp",
+      "sha256": "8c79c775c21b95180f4e21f430bbbce0f111473539200eb41e8d623d06fa3d18",
+      "bytes": 860
+    },
+    "GTPU-0279": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0279/7a8460f2c412482b.webp",
+      "sha256": "7a8460f2c412482bdb3fc579c9696835b0b387263f6be4446249ae8f0c93b241",
+      "bytes": 1216
+    },
+    "GTPU-0280": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0280/c9a5c2f0ce048944.webp",
+      "sha256": "c9a5c2f0ce048944c80abef37cb850394afcf8b5cae4f4b30148746f10fb2fb3",
+      "bytes": 4218
+    },
+    "GTPU-0281": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0281/2232ff8dd1b70f84.webp",
+      "sha256": "2232ff8dd1b70f845f6dd479941db5e9cdf6e8d450d0f045c6d4400dacfbd4de",
+      "bytes": 4784
+    },
+    "GTPU-0282": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0282/a9f3d76991260f98.webp",
+      "sha256": "a9f3d76991260f988d556707f13d2a3113ba448bcf8fd97c8091968605614631",
+      "bytes": 4380
+    },
+    "GTPU-0283": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0283/1d29fb8dc6d35119.webp",
+      "sha256": "1d29fb8dc6d351195c1d26b01851a171b365335f08644b84f8c23832f3935225",
+      "bytes": 1554
+    },
+    "GTPU-0284": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0284/73a33012c7b3f2e8.webp",
+      "sha256": "73a33012c7b3f2e8ec23dd4408779608a77929b1a76ffb7149aa60a59ca89d5f",
+      "bytes": 2514
+    },
+    "GTPU-0285": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0285/fa034ed623d0cdea.webp",
+      "sha256": "fa034ed623d0cdea10d5f360bee2d5939c79dbc1c5ce750449e913bbebec77a0",
+      "bytes": 3050
+    },
+    "GTPU-0286": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0286/2b66cf9e204c0950.webp",
+      "sha256": "2b66cf9e204c09500415edd7995c12689899b23c1c96fa06087d452b4e158fae",
+      "bytes": 6832
+    },
+    "GTPU-0289": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0289/4a826d4e2508bf17.webp",
+      "sha256": "4a826d4e2508bf1740f13f70e73a3d6362d3c37a6dfc3ac21f3e9169db5a413a",
+      "bytes": 3576
+    },
+    "GTPU-0290": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0290/950d936ec660dd0d.webp",
+      "sha256": "950d936ec660dd0d63e0b55d18d77de0fcbf2f0a046483fab07805be672f2962",
+      "bytes": 2158
+    },
+    "GTPU-0291": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0291/c5175bfa2735f1f6.webp",
+      "sha256": "c5175bfa2735f1f698340999faceab5aa4fcf383d8612b127182ec467100d570",
+      "bytes": 1458
+    },
+    "GTPU-0293": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0293/4df2a9f1d03d1412.webp",
+      "sha256": "4df2a9f1d03d14127fdedb65af8be8ca2e5e69e98ccacf25d23f407760999be6",
+      "bytes": 4100
+    },
+    "GTPU-0294": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0294/755ae648d0263ebc.webp",
+      "sha256": "755ae648d0263ebc81e879b87a871e1f828c48dc2b15c65992d0f9b297b14a87",
+      "bytes": 1764
+    },
+    "GTPU-0295": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0295/71e1ff6176422876.webp",
+      "sha256": "71e1ff6176422876396a2aac7857eab4d41b9fefe91e1b2a32ba96333cbf6b36",
+      "bytes": 2164
+    },
+    "GTPU-0296": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0296/67afb041a7cbf730.webp",
+      "sha256": "67afb041a7cbf7307592be209344025a901cfd8e455418047451150d957dc19f",
+      "bytes": 2100
+    },
+    "GTPU-0301": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0301/da32357240969d4d.webp",
+      "sha256": "da32357240969d4d78d5786afa61267cb3d9d13d860fbeb3347614edc81c33e4",
+      "bytes": 2302
+    },
+    "GTPU-0302": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0302/2143602194fe4bde.webp",
+      "sha256": "2143602194fe4bdead167a503ef626ba3208c91c26715b301de878108cae93fd",
+      "bytes": 1660
+    },
+    "GTPU-0303": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0303/ed411366327418f1.webp",
+      "sha256": "ed411366327418f1b779f429cfd0a41b8e01162b9406152e20885fffb63353dd",
+      "bytes": 1642
+    },
+    "GTPU-0304": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0304/4f3f90ecfb6f4a3c.webp",
+      "sha256": "4f3f90ecfb6f4a3cf0832e60a3c550ebbd461b10376a0841b2ed70f2e950d3ad",
+      "bytes": 5528
+    },
+    "GTPU-0306": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0306/3863d05010b13505.webp",
+      "sha256": "3863d05010b13505cef8fd6a393924c144d27fd73ff3c27e2215d8ef305fbb96",
+      "bytes": 4424
+    },
+    "GTPU-0308": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0308/eaa31c75fc79c484.webp",
+      "sha256": "eaa31c75fc79c484cee069cbda7c14f534df9e1c28ce0e034b351b3a00e8a009",
+      "bytes": 5362
+    },
+    "GTPU-0309": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0309/57df76b7dc359911.webp",
+      "sha256": "57df76b7dc3599119a480130c090a851433916bb611145ef9ecfe9a2971389a4",
+      "bytes": 5350
+    },
+    "GTPU-0310": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0310/d366fe77968126b2.webp",
+      "sha256": "d366fe77968126b2fd1372339213bfef924ccc456fd4a91bf29b8c93effad174",
+      "bytes": 12506
+    },
+    "GTPU-0311": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0311/e88afaf7831c74d9.webp",
+      "sha256": "e88afaf7831c74d988c55d0c6442cd4f1e8a3c5a5ee68b75c8076141cda065ac",
+      "bytes": 2458
+    },
+    "GTPU-0312": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0312/a39b22f96785d9f7.webp",
+      "sha256": "a39b22f96785d9f743b5b8a306bc5d86f9d21740dd0615bda2cbe348d3534f2c",
+      "bytes": 5522
+    },
+    "GTPU-0313": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0313/90bfd0af32ea2dd5.webp",
+      "sha256": "90bfd0af32ea2dd5724a9759ec6fa0271efad0a1e9c328befc1aab7854d49097",
+      "bytes": 1676
+    },
+    "GTPU-0314": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0314/ccc2ca5d4ba82381.webp",
+      "sha256": "ccc2ca5d4ba82381bc3ff3b4e0e0671acaa559c946215665d3e891286b4702f8",
+      "bytes": 2250
+    },
+    "GTPU-0316": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0316/77f1736f20c5d0db.webp",
+      "sha256": "77f1736f20c5d0db39f6a636aa0e3953118c86013f12e60ecf6a26c171f6245a",
+      "bytes": 3960
+    },
+    "GTPU-0317": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0317/f4749ac356cb44bc.webp",
+      "sha256": "f4749ac356cb44bc4d42d23b0bf2ee178e7c690bf2235541d85e2422be2a7ffb",
+      "bytes": 2294
+    },
+    "GTPU-0318": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0318/0cf675e87268f738.webp",
+      "sha256": "0cf675e87268f738a5cfc3a668dfb1c47a177eab509d919714ec62ba818511e1",
+      "bytes": 820
+    },
+    "GTPU-0320": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0320/572123d80aaff74f.webp",
+      "sha256": "572123d80aaff74f085758add778e4c2e41587a41d28fa0ba25cf58de340cc0b",
+      "bytes": 1358
+    },
+    "GTPU-0322": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0322/90c40bdfb1cc9ed6.webp",
+      "sha256": "90c40bdfb1cc9ed661178b7e06030ef206f33975c59bc9f462c9575123ae2c1a",
+      "bytes": 3540
+    },
+    "GTPU-0327": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0327/dacd6dc5c87cbd66.webp",
+      "sha256": "dacd6dc5c87cbd66b243aafb771635373b5abad5bc178d2f264e3b910103669d",
+      "bytes": 9274
+    },
+    "GTPU-0328": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0328/fdb340e7b77ff255.webp",
+      "sha256": "fdb340e7b77ff2556b4c8082f8d912117d4818644cb97aa75da85ba33e84b605",
+      "bytes": 13694
+    },
+    "GTPU-0331": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0331/b38ca577393b35cb.webp",
+      "sha256": "b38ca577393b35cbfbfeed2b16610b3a4a04e7241d6145b62eef0e84399c1315",
+      "bytes": 4494
+    },
+    "GTPU-0333": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0333/05f0bb63ebb8c476.webp",
+      "sha256": "05f0bb63ebb8c476e0400ed87d27f8a165030445ba088e29536d5761a47f009f",
+      "bytes": 980
+    },
+    "GTPU-0334": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0334/52d2c59b6a70e89d.webp",
+      "sha256": "52d2c59b6a70e89d186cb9e64110c91261e9ae76cfa2d70059ee0f00d89397fd",
+      "bytes": 1472
+    },
+    "GTPU-0335": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0335/a53b6da1d5236f2a.webp",
+      "sha256": "a53b6da1d5236f2a87b6a3934d9bfe363afbabcb9bf73275089f23bcd8063556",
+      "bytes": 2156
+    },
+    "GTPU-0337": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0337/e9c1e003960a7df6.webp",
+      "sha256": "e9c1e003960a7df65a0cf9c6697dca38a603392d816fce81da2f930519f12430",
+      "bytes": 1244
+    },
+    "GTPU-0338": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0338/9a59cc338897fd22.webp",
+      "sha256": "9a59cc338897fd2276391d0a73efbec2d8ddad69712c9e58c80a6cc5c6e0860b",
+      "bytes": 3602
+    },
+    "GTPU-0339": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0339/309455eca5773a55.webp",
+      "sha256": "309455eca5773a5577828b100bcdbf1a359f670cd8bc918c7f58d4a2f7c9aba0",
+      "bytes": 3588
+    },
+    "GTPU-0341": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0341/c08574644af44978.webp",
+      "sha256": "c08574644af44978e746cf84dfe7aae1a5fd12ce53d0d0d9cf9e3ab1479b0ebd",
+      "bytes": 3384
+    },
+    "GTPU-0342": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0342/bc077dbb82242361.webp",
+      "sha256": "bc077dbb82242361f224c6711d5b046e22522be6fda50de5e19ff589543e3fe8",
+      "bytes": 2384
+    },
+    "GTPU-0343": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0343/fc5963216d7b1869.webp",
+      "sha256": "fc5963216d7b186907d71fb951c20eb4e19ff6ac7f5ae343ca430a2dacb1fa24",
+      "bytes": 1708
+    },
+    "GTPU-0344": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0344/1391f1434ea3b049.webp",
+      "sha256": "1391f1434ea3b04993b7a2c70a003f70a238c1f5b20f6ca75de12ac40f117ae2",
+      "bytes": 2202
+    },
+    "GTPU-0345": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0345/0d1bbb2bc2db41a2.webp",
+      "sha256": "0d1bbb2bc2db41a26da93665e3ebbab399d5f6e0d7ebff417197c5a5a4708fb3",
+      "bytes": 2818
+    },
+    "GTPU-0346": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0346/c7a8ef2419e65344.webp",
+      "sha256": "c7a8ef2419e65344d67e15345ab3d12908f53ac8667a19dfe736fa5cf99cab36",
+      "bytes": 6416
+    },
+    "GTPU-0347": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0347/a8fd16b01509904d.webp",
+      "sha256": "a8fd16b01509904d8045af95a462fad5d5142147a4b172f07b90b79d60e1ecd1",
+      "bytes": 2230
+    },
+    "GTPU-0348": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0348/f12478a49ea0ad1c.webp",
+      "sha256": "f12478a49ea0ad1c011760483f667b37b016e1d5efdea1cd1fbfddb64800fe4f",
+      "bytes": 2664
+    },
+    "GTPU-0350": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0350/f0cdaf00dc4cd771.webp",
+      "sha256": "f0cdaf00dc4cd7715e0d408e6dd9eca58d76dc1f3867e1d2c70b82f9c5a058a4",
+      "bytes": 3038
+    },
+    "GTPU-0352": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0352/e72711acf7bc8544.webp",
+      "sha256": "e72711acf7bc854448858b6f230e3a3dd26a7a01dcf6b1e9a7bc4dc11d5d30d6",
+      "bytes": 1780
+    },
+    "GTPU-0353": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0353/152a271422078f87.webp",
+      "sha256": "152a271422078f8777ac6fa7e69eb5a0e42c6ff3384da5b12ebe0672b1724d24",
+      "bytes": 1348
+    },
+    "GTPU-0354": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0354/b41a8da7e4a33b4a.webp",
+      "sha256": "b41a8da7e4a33b4a1556ba3ba64ad93ba5b1fc9914852ea2a11fce0128fa6e03",
+      "bytes": 1182
+    },
+    "GTPU-0355": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0355/22069211c7eee154.webp",
+      "sha256": "22069211c7eee154502bbf8e2816bc12bccffcb54a6c64e3444e5c89f4efdb95",
+      "bytes": 2474
+    },
+    "GTPU-0356": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0356/54a62e9c1e73e008.webp",
+      "sha256": "54a62e9c1e73e0085404dd1b4e5c7de35d523dad47751b91921ffafb97853a7a",
+      "bytes": 1668
+    },
+    "GTPU-0357": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0357/36b8e0734f86a222.webp",
+      "sha256": "36b8e0734f86a222c92fa50a6988fd0391942db2b995bc330d2b51bb450312c2",
+      "bytes": 1098
+    },
+    "GTPU-0358": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0358/25daf524cfb8bfa7.webp",
+      "sha256": "25daf524cfb8bfa78de4b20161927b619eaf6137c39f67bd9115bf23e27b0809",
+      "bytes": 2958
+    },
+    "GTPU-0359": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0359/b16c1bf71edac9db.webp",
+      "sha256": "b16c1bf71edac9db278529371150444fcaff281c98c1e1c489886604fc122235",
+      "bytes": 2228
+    },
+    "GTPU-0361": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0361/2c61ef38b1f2aa97.webp",
+      "sha256": "2c61ef38b1f2aa970847f08d54b20e6ab6613ac1fd7eed81dd8e730d82c25559",
+      "bytes": 1096
+    },
+    "GTPU-0362": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0362/5c415a22d81db808.webp",
+      "sha256": "5c415a22d81db80862658ca68d29ed628f3ed2170afc8e8d24644c8d069f4894",
+      "bytes": 3292
+    },
+    "GTPU-0363": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0363/0cb582c50f16f432.webp",
+      "sha256": "0cb582c50f16f432f1dc3ba65bb720ba5a3c3e2efcb72a2eacb3f4026564bbd9",
+      "bytes": 3460
+    },
+    "GTPU-0364": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0364/1325797daf40bf2f.webp",
+      "sha256": "1325797daf40bf2ff5d768ba542dc068855b2dddb64ffbb645b62cda55f76b19",
+      "bytes": 3618
+    },
+    "GTPU-0368": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0368/c732f6c000c97777.webp",
+      "sha256": "c732f6c000c97777f176dae57b42c7db67159b6a7873b8e6df03a92c4f4f85fa",
+      "bytes": 4008
+    },
+    "GTPU-0369": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0369/0ac463fa90bc52c7.webp",
+      "sha256": "0ac463fa90bc52c7a51ecaef53cfe7cca4dee3e25d20bcb0711d90fdc21a8f69",
+      "bytes": 1564
+    },
+    "GTPU-0370": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0370/649b92057b1c3314.webp",
+      "sha256": "649b92057b1c33147ce7cc7d1032f6963cb9b0139eafd783613a2db255257959",
+      "bytes": 7638
+    },
+    "GTPU-0372": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0372/5cecfa1d2dece704.webp",
+      "sha256": "5cecfa1d2dece704a26723b01d6c1c2a25c43c130282522e196900aec07d3317",
+      "bytes": 3158
+    },
+    "GTPU-0373": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0373/8e44dd629c16d718.webp",
+      "sha256": "8e44dd629c16d7184d1eb96cde47e1a3c993497092ffdbc91c0000787e899b79",
+      "bytes": 3078
+    },
+    "GTPU-0376": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0376/e310e7c5b6f49389.webp",
+      "sha256": "e310e7c5b6f4938979d7e49605e53bceba916c07a2990fe6e1fa0e1287824207",
+      "bytes": 2498
+    },
+    "GTPU-0377": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0377/a14eee1812756c6d.webp",
+      "sha256": "a14eee1812756c6d93e77809913a410024af53fef771bdb10ebf6bbaa872d526",
+      "bytes": 5536
+    },
+    "GTPU-0379": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0379/38ca0b7b550a3f6e.webp",
+      "sha256": "38ca0b7b550a3f6e96634c4994851f4065bdf0f5366036e6216181c24f98e295",
+      "bytes": 1662
+    },
+    "GTPU-0380": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0380/11cb3d8b1e87fda3.webp",
+      "sha256": "11cb3d8b1e87fda3924462544ccd55992e7e51a90c4eb65fbf14857bdf682791",
+      "bytes": 1656
+    },
+    "GTPU-0381": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0381/3c0dfb3ab6c858da.webp",
+      "sha256": "3c0dfb3ab6c858dacf8059dcee7d8756695616bd51002ca2aa147be48984ec68",
+      "bytes": 10462
+    },
+    "GTPU-0382": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0382/4a886ce915f72f3e.webp",
+      "sha256": "4a886ce915f72f3ea411f14ab2511482afadfc835bcd6cfdee20dcc808e4337f",
+      "bytes": 1824
+    },
+    "GTPU-0383": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0383/aab4ae68aea5105f.webp",
+      "sha256": "aab4ae68aea5105f6a40e9723906eeedb6839fa5849d5785de9c46913223f552",
+      "bytes": 948
+    },
+    "GTPU-0384": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0384/863b0710800068da.webp",
+      "sha256": "863b0710800068da06e07e2983069964ceca3b986d75a680baccf97aae9a5648",
+      "bytes": 3228
+    },
+    "GTPU-0385": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0385/2453dcf831ae278b.webp",
+      "sha256": "2453dcf831ae278bb6db7703b0041078fe793322bd3d9dab93432790849734d0",
+      "bytes": 2010
+    },
+    "GTPU-0386": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0386/b7f42e201b40f56b.webp",
+      "sha256": "b7f42e201b40f56ba906262fced723ef94f798e687c10d88e5979390d006440e",
+      "bytes": 1858
+    },
+    "GTPU-0387": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0387/01bf3186d4b6c505.webp",
+      "sha256": "01bf3186d4b6c505183f3fb86a371e970fd36a1a6e3561fd53360a2984337a57",
+      "bytes": 2184
+    },
+    "GTPU-0388": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0388/e98f3d92d63765df.webp",
+      "sha256": "e98f3d92d63765dfb3b2548fea0342ab75588edf17bd433ba5e67614e54fe35f",
+      "bytes": 3474
+    },
+    "GTPU-0389": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0389/f47347c25b2f71dc.webp",
+      "sha256": "f47347c25b2f71dc54eb90e15c79a176a026ff404824941c2e51dbdef4bdcb16",
+      "bytes": 1532
+    },
+    "GTPU-0390": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0390/f4569b367a496ba8.webp",
+      "sha256": "f4569b367a496ba8faa32e328e4002cdabd41822c4682c110e660bbcd5de872b",
+      "bytes": 2774
+    },
+    "GTPU-0391": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0391/98e71668d8dbdef0.webp",
+      "sha256": "98e71668d8dbdef027585b5e2660dfae9769a915fbf5d19ea3cae7e8f7362965",
+      "bytes": 1634
+    },
+    "GTPU-0392": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0392/2528c8e0bf958807.webp",
+      "sha256": "2528c8e0bf9588074fa5fe092e0f8b697d703de81d9da3f2e330d553c9616045",
+      "bytes": 1740
+    },
+    "GTPU-0395": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0395/09cb8cb3652c2e82.webp",
+      "sha256": "09cb8cb3652c2e82590a54587588fad5b9572a55ad92a7201c6ed63754bafec4",
+      "bytes": 5958
+    },
+    "GTPU-0396": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0396/cc94b66188fa8c76.webp",
+      "sha256": "cc94b66188fa8c76f48964f9bec4e68de27f01c62be55e894274ad9f450a982d",
+      "bytes": 1440
+    },
+    "GTPU-0397": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0397/2f596d91cd4ceee3.webp",
+      "sha256": "2f596d91cd4ceee33fdd3907024b20f70b740e4cd41ddf26dc7fef32d87de8e7",
+      "bytes": 3126
+    },
+    "GTPU-0398": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0398/b73dc23195688e2a.webp",
+      "sha256": "b73dc23195688e2affe1e21e2cb99bfdc05072bf885fac733b1b02afe62804af",
+      "bytes": 3728
+    },
+    "GTPU-0399": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0399/cbeef7eaf0acc6a4.webp",
+      "sha256": "cbeef7eaf0acc6a4d9562c121b9ebde1c57f30e96ecb4a2973fb27802e8b4a94",
+      "bytes": 2326
+    },
+    "GTPU-0401": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0401/27b602e7563aeec9.webp",
+      "sha256": "27b602e7563aeec95c940c89ebf5da1eba08937f92077cc4a22aae1779f0ec85",
+      "bytes": 3012
+    },
+    "GTPU-0403": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0403/3846f80c738e2286.webp",
+      "sha256": "3846f80c738e22863526ca65e54736f61d0d4bfe3b9f410672955754beccf872",
+      "bytes": 3288
+    },
+    "GTPU-0405": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0405/270d75d3c6a7dcf4.webp",
+      "sha256": "270d75d3c6a7dcf496e14d673de9401ecd1230d114e7c6ea18a3e466032c530e",
+      "bytes": 1430
+    },
+    "GTPU-0406": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0406/596950389baea5f7.webp",
+      "sha256": "596950389baea5f7db7f8a3c46bddd8ae4361c52705561adce3743dfb9ec8358",
+      "bytes": 10058
+    },
+    "GTPU-0407": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0407/7aabb0d8ad444e30.webp",
+      "sha256": "7aabb0d8ad444e30ffe3e83660fd1a3e48580a2dc2478a19cfbe39f44b1d1ab5",
+      "bytes": 6078
+    },
+    "GTPU-0412": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0412/fe5888cc1a7d259f.webp",
+      "sha256": "fe5888cc1a7d259f3fd9584d2c6ac1b6aeee52105229d163612d36161dbdf111",
+      "bytes": 1398
+    },
+    "GTPU-0413": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0413/f2b0a508e271d734.webp",
+      "sha256": "f2b0a508e271d734a4bf1cc0c464c35d4e7437bf1d318ba74901222a1ad2bc65",
+      "bytes": 3286
+    },
+    "GTPU-0414": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0414/9f5784b9b82b9ac7.webp",
+      "sha256": "9f5784b9b82b9ac70ffae780fb0aa6b5eb8838d763a5d2b36bdfad1a7debea6f",
+      "bytes": 3796
+    },
+    "GTPU-0416": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0416/55eb3cde3a52e55d.webp",
+      "sha256": "55eb3cde3a52e55dab288b5a5a02435194656e074176c85f9346bc3522ca4bbd",
+      "bytes": 2250
+    },
+    "GTPU-0417": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0417/221fa3862904f9a0.webp",
+      "sha256": "221fa3862904f9a0dcf052e4f2a7509bca9974bf086a0e176724eb76b6a753a0",
+      "bytes": 3398
+    },
+    "GTPU-0418": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0418/02d49af203901858.webp",
+      "sha256": "02d49af203901858891854d733d33b8c09d4208ad94762f8ab33667868f34d6c",
+      "bytes": 4276
+    },
+    "GTPU-0419": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0419/dc9e52c3bff6e3d9.webp",
+      "sha256": "dc9e52c3bff6e3d9a274d133c6b51e7b83873644e6448f3c55377cd437303289",
+      "bytes": 3838
+    },
+    "GTPU-0420": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0420/0b0e53d0c765ce6b.webp",
+      "sha256": "0b0e53d0c765ce6bd7ff78f8dbf31bfe90adae0eeb22afdf15dd56a8a355f033",
+      "bytes": 3070
+    },
+    "GTPU-0421": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0421/f2130a7dd97eb00e.webp",
+      "sha256": "f2130a7dd97eb00e61e8fa45c5e4f65fea20814d65c131374fc8f0ef4b8ec52c",
+      "bytes": 3232
+    },
+    "GTPU-0424": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0424/f6db95f796caba6b.webp",
+      "sha256": "f6db95f796caba6b62bac4c89d67c98c47d007d3595a17e9526c6e03a6690c7b",
+      "bytes": 5564
+    },
+    "GTPU-0425": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0425/bbdb2e3fb52e6014.webp",
+      "sha256": "bbdb2e3fb52e60143819b1314ec3ea2c1b671be6fbf7e22761c912ec56f522df",
+      "bytes": 1696
+    },
+    "GTPU-0427": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0427/e3a27e1808dbb90c.webp",
+      "sha256": "e3a27e1808dbb90cf6082349573b8fc7b8855f604094891b66d5348258b63033",
+      "bytes": 4082
+    },
+    "GTPU-0429": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0429/3a3f6fd57956e4ba.webp",
+      "sha256": "3a3f6fd57956e4baed423675ba545747b5a0c41583523db4f7212708484a01fc",
+      "bytes": 3360
+    },
+    "GTPU-0430": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0430/3b952afb25f4f5bd.webp",
+      "sha256": "3b952afb25f4f5bd36af727bf9ecffd816850f75c656efd80c1085c863676520",
+      "bytes": 4134
+    },
+    "GTPU-0432": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0432/2e2788e46b46e2ba.webp",
+      "sha256": "2e2788e46b46e2bac37b781193deb6a849104032560fb469f852302803ac058a",
+      "bytes": 3044
+    },
+    "GTPU-0434": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0434/99bd1a668950d816.webp",
+      "sha256": "99bd1a668950d8165d1d6093402af7ce890e0c719ebc6e6069fc05df474c3885",
+      "bytes": 2760
+    },
+    "GTPU-0440": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0440/2591bc71e110f9a0.webp",
+      "sha256": "2591bc71e110f9a0b484784d338e9127d2f3333c1c3acf2c2a5532157c596c1a",
+      "bytes": 2600
+    },
+    "GTPU-0443": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0443/48bd202c4228c823.webp",
+      "sha256": "48bd202c4228c823893aa4e8b88adae0276710b78f378a406c6e899740e350d2",
+      "bytes": 3398
+    },
+    "GTPU-0445": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0445/8f4bd93a99d18512.webp",
+      "sha256": "8f4bd93a99d1851264fea24f840b598b4adbbe12d5ad38ed684700df7015c3ac",
+      "bytes": 3150
+    },
+    "GTPU-0448": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0448/cb30a461f2b9b19b.webp",
+      "sha256": "cb30a461f2b9b19b43ad1284ddcda01285d740257bbf69db361d6019f7a43216",
+      "bytes": 1700
+    },
+    "GTPU-0452": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0452/90b35dca84a036b7.webp",
+      "sha256": "90b35dca84a036b7d7f7ce79acccbe04fa8ed303615ae80b9f45beb453ad4cea",
+      "bytes": 2336
+    },
+    "GTPU-0453": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0453/905afe4a642a2f8e.webp",
+      "sha256": "905afe4a642a2f8e12949a278be9a68b13fdd7dd81da748ea0d433fe3143f0cc",
+      "bytes": 1012
+    },
+    "GTPU-0454": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0454/327fca86bf073385.webp",
+      "sha256": "327fca86bf073385211be9e183b42637b08b34da7e00652247daf55af3aa0d0f",
+      "bytes": 3908
+    },
+    "GTPU-0455": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0455/be036e13ba237be1.webp",
+      "sha256": "be036e13ba237be15eb3fcae071fa16ac0c51857251e4ff7c3ea84fdfdb590cf",
+      "bytes": 4404
+    },
+    "GTPU-0457": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0457/cb3a204c0c9d4f6b.webp",
+      "sha256": "cb3a204c0c9d4f6bd3d210c6540b65c514e6cd543b73aec779738924d9af4531",
+      "bytes": 5542
+    },
+    "GTPU-0459": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0459/5a4781cd95dc9936.webp",
+      "sha256": "5a4781cd95dc99366917bc0e60ff30c2e0be656e3dc88b0cc4f708fc185754be",
+      "bytes": 1388
+    },
+    "GTPU-0464": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0464/b8d0a89f165c47b2.webp",
+      "sha256": "b8d0a89f165c47b25ea3c8ab7550768ba69d1bd58bd81a01e0c54c8cb9c248eb",
+      "bytes": 1572
+    },
+    "GTPU-0465": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0465/719d316d8910107c.webp",
+      "sha256": "719d316d8910107c74989dcb412d391e6de6d2b801a250ed9c2f6cdd57f1841c",
+      "bytes": 1320
+    },
+    "GTPU-0467": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0467/cd082da9020b1a4b.webp",
+      "sha256": "cd082da9020b1a4b8c60cdda777a70651464a8f8a7bb8d61cd16bfd2583d5630",
+      "bytes": 4794
+    },
+    "GTPU-0469": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0469/7e727a387d25830e.webp",
+      "sha256": "7e727a387d25830e3f6ffaa43806c9e3310ec84f22b63637905fb051ad183cfc",
+      "bytes": 1108
+    },
+    "GTPU-0471": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0471/d28ff8709bb05980.webp",
+      "sha256": "d28ff8709bb0598094c3916083fff6a0943771d90cd1bf68bbb453aa94221999",
+      "bytes": 10944
+    },
+    "GTPU-0473": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0473/053144943ffdc861.webp",
+      "sha256": "053144943ffdc861cf1c5f8b7321cff2d1e2ea02963e7f1af4382f50fb34604e",
+      "bytes": 8466
+    },
+    "GTPU-0477": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0477/82dec6b0c87926bf.webp",
+      "sha256": "82dec6b0c87926bf9e18e5c752d051e8349712954dd6854545dc9fbfb5ebf5af",
+      "bytes": 2212
+    },
+    "GTPU-0478": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0478/949d4833a8a09dd2.webp",
+      "sha256": "949d4833a8a09dd2f9b2cb19a1d75a90e3295fde35efa7b692f06c0123d35bd4",
+      "bytes": 5080
+    },
+    "GTPU-0482": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0482/c9aad7fc36042f10.webp",
+      "sha256": "c9aad7fc36042f10bd2f64dd477a2eb2e636a3f307afc102f87f9c8a74f8d8c2",
+      "bytes": 1680
+    },
+    "GTPU-0489": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0489/10038b36d55cc0a5.webp",
+      "sha256": "10038b36d55cc0a56094afff715ecab687db20fc3c620aa67dc2bfdb87d21561",
+      "bytes": 10632
+    },
+    "GTPU-0490": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0490/288fff5129b54c12.webp",
+      "sha256": "288fff5129b54c12e82b67bc021074628eaa809b2aac4125c637732c437d6aaf",
+      "bytes": 7472
+    },
+    "GTPU-0492": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0492/b7b55107908169e5.webp",
+      "sha256": "b7b55107908169e5c4ca8068f06e10ef5520b4e46b5ad80b0f1d8c9f27d482bd",
+      "bytes": 3246
+    },
+    "GTPU-0494": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0494/0c507d777410feb2.webp",
+      "sha256": "0c507d777410feb23848883616fba593a07bf1eb25848e710aa6c1eea8bc5ccd",
+      "bytes": 6840
+    },
+    "GTPU-0496": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0496/ab3c3a9d26536688.webp",
+      "sha256": "ab3c3a9d265366880b11f3fbee4749db87652025fe04e98e522c3f553df31d3d",
+      "bytes": 2164
+    },
+    "GTPU-0497": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0497/a557c2a7f1484f16.webp",
+      "sha256": "a557c2a7f1484f164068ac75cec9e3c758d587d7df984fa5aa8f4e5d411b76f7",
+      "bytes": 1056
+    },
+    "GTPU-0506": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0506/6ed67306c0bca4f5.webp",
+      "sha256": "6ed67306c0bca4f5a8f2292fc92175c866132a316412a6878c169b50c51a5a53",
+      "bytes": 1126
+    },
+    "GTPU-0512": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0512/a82566a7d6ae136e.webp",
+      "sha256": "a82566a7d6ae136ebe8e6a3b0872ad3bef67d0da747bbeae19bb80918d403f54",
+      "bytes": 3894
+    },
+    "GTPU-0526": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0526/d278fa3906501e4e.webp",
+      "sha256": "d278fa3906501e4eb37fc05c1aae0401514c05d9a706d5d4afc7293a268d32dc",
+      "bytes": 6202
+    },
+    "GTPU-0528": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0528/97abd698e38c2139.webp",
+      "sha256": "97abd698e38c21395affa7e1d27fb207b0dd9e853d9899512b5b1287af8c00eb",
+      "bytes": 9824
+    },
+    "GTPU-0530": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0530/20ecf0508e6357b7.webp",
+      "sha256": "20ecf0508e6357b7e77d47209b89afec28d76132c136a4783b3e5c57ce46f51c",
+      "bytes": 10466
+    },
+    "GTPU-0533": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0533/78363d3d58f46716.webp",
+      "sha256": "78363d3d58f46716fd2c2277f158db19e2608dc416f7b53bcc75d9b3f5045f6a",
+      "bytes": 2838
+    },
+    "GTPU-0534": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0534/3afe544b7c833e31.webp",
+      "sha256": "3afe544b7c833e31fe84b60d40d462cbd218a033e8b8e4e759465a69acd201f4",
+      "bytes": 1844
+    },
+    "GTPU-0535": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0535/6e2aa4d8d67e8934.webp",
+      "sha256": "6e2aa4d8d67e89346675c25c7fcf1441c0180b07111f25cf077dff4f711ea3db",
+      "bytes": 1124
+    },
+    "GTPU-0539": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0539/0eba353f55137dd1.webp",
+      "sha256": "0eba353f55137dd1d1743303483082e490e6e393c1a01df82f56e16f72da0852",
+      "bytes": 956
+    },
+    "GTPU-0540": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0540/439cec5bf178bda5.webp",
+      "sha256": "439cec5bf178bda58f8116924091855a39ee4f3bd1a48976b959c8c4e20e536c",
+      "bytes": 2356
+    },
+    "GTPU-0541": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0541/b1e51c66fb66e695.webp",
+      "sha256": "b1e51c66fb66e6950ee132f83a141759a346df27d48d00f3bd791ce9afbd94a2",
+      "bytes": 2124
+    },
+    "GTPU-0542": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0542/d23a090a72a19675.webp",
+      "sha256": "d23a090a72a1967567ae15ad047a7c8e0c0897f6d6d3bed631da94cdbb3aeaae",
+      "bytes": 972
+    },
+    "GTPU-0543": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0543/6a7a970ed280fe88.webp",
+      "sha256": "6a7a970ed280fe880d19cceb9dd5168a56c2d02991e528784305825d1e6ef672",
+      "bytes": 1874
+    },
+    "GTPU-0544": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0544/8e1e59ba2b390876.webp",
+      "sha256": "8e1e59ba2b390876a0cd7c158c630497834eff9320b8b8b8d21ac9bc9d5fef2d",
+      "bytes": 1728
+    },
+    "GTPU-0546": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0546/9ae3feab8d0e2c71.webp",
+      "sha256": "9ae3feab8d0e2c71e1ea2448ba77c396553578663a339b695755f5b346fc983d",
+      "bytes": 1352
+    },
+    "GTPU-0548": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0548/a866ea132e24fadf.webp",
+      "sha256": "a866ea132e24fadf1a7a0f78abc34996dd46b3e7b46b2c5b2916334f8e5ece22",
+      "bytes": 2950
+    },
+    "GTPU-0551": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0551/c4fecef410c7c8e4.webp",
+      "sha256": "c4fecef410c7c8e455f934b34f345aac48cb3d8ff4eed544c849314df1663b61",
+      "bytes": 8020
+    },
+    "GTPU-0562": {
+      "path": "/assets/ai-color-thumbnails/GTPU-0562/eef1983f4ac9fd04.webp",
+      "sha256": "eef1983f4ac9fd04e94832c9d470511a8cd0aee75bcf458b24647bec9926e04e",
+      "bytes": 1272
+    }
+  }
+}

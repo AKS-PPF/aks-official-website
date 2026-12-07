@@ -1,0 +1,15 @@
+{%- comment -%}
+Public presentation metadata only. Readiness and all private access still come
+from the authenticated API. Keep the collection order used by the website.
+{%- endcomment -%}
+<script type="application/json" id="ai-public-catalog">{"colors":[
+{%- assign public_color_first = true -%}
+{%- for color in site.colors -%}
+  {%- if color.show_page and color.published != false -%}
+    {%- unless public_color_first -%},{%- endunless -%}
+    {%- assign public_color_first = false -%}
+    {%- assign public_orb = site.data.ai_color_thumbnails.colors[color.code] -%}
+    {"id":{{ color.code | jsonify | replace: '<', '\u003c' }},"name":{{ color.title_zh | default: color.code | jsonify | replace: '<', '\u003c' }},"titleEn":{{ color.title_en | default: '' | jsonify | replace: '<', '\u003c' }},"series":{{ color.series | default: '' | jsonify | replace: '<', '\u003c' }},"material":{{ color.material | default: '' | jsonify | replace: '<', '\u003c' }},"thumbnailUrl":{{ public_orb.path | jsonify | replace: '<', '\u003c' }}}
+  {%- endif -%}
+{%- endfor -%}
+]}</script>

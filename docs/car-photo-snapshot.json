@@ -1,0 +1,78 @@
+{
+  "repository": "AKS-PPF/color-ppf-car-images",
+  "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
+  "files": {
+    "GTPU-0005.jpg": {
+      "sha": "dba51c176e22d566b5fa42291def2eee415090b7",
+      "bytes": 844379
+    },
+    "GTPU-0035.jpg": {
+      "sha": "107b046944bb9619155adcd816b59378e5be916c",
+      "bytes": 586954
+    },
+    "GTPU-0051.jpg": {
+      "sha": "f8e44e50bc7961bf8c132227ba8f479141009020",
+      "bytes": 1124957
+    },
+    "GTPU-0052.jpg": {
+      "sha": "53bdc664cbfbe878d74103cb61f21322619f5dcd",
+      "bytes": 787805
+    },
+    "GTPU-0057.jpg": {
+      "sha": "a9710ce94585cdf394333cd73b22019cc11e8a06",
+      "bytes": 740227
+    },
+    "GTPU-0074.jpg": {
+      "sha": "e686caaf70fdff9bfb559d386bc44a590185c69e",
+      "bytes": 695564
+    },
+    "GTPU-0106.jpg": {
+      "sha": "7359d704aa18f76056875a35325893d71f8820ef",
+      "bytes": 1361873
+    },
+    "GTPU-0124.jpg": {
+      "sha": "2208824d9d3e9e70ad34cbf41fc090b71de095df",
+      "bytes": 1238396
+    },
+    "GTPU-0133.jpg": {
+      "sha": "85ff58df6682ddbf51f5f336831ee31c4b96c893",
+      "bytes": 619282
+    },
+    "GTPU-0135.jpg": {
+      "sha": "c7675f86a8eb14ed1a3da995e4c9a458ff46182f",
+      "bytes": 907636
+    },
+    "GTPU-0139.jpg": {
+      "sha": "4d4a38e4fbdb04997acc2231ff66d8a524d79a38",
+      "bytes": 891337
+    },
+    "GTPU-0208.jpg": {
+      "sha": "fe738e30acf36554fcf1dfdf7c9718f4d92815a1",
+      "bytes": 851824
+    },
+    "GTPU-0218.jpg": {
+      "sha": "0a2a050afd466b4a8a224f0db868ce286f8b20a9",
+      "bytes": 1232630
+    },
+    "GTPU-0301.jpg": {
+      "sha": "ba9f2c35da9bfb9ddf8b71f8b7a7cb4e3a8b3117",
+      "bytes": 1301549
+    },
+    "GTPU-0334.jpg": {
+      "sha": "255011711faed7deb9a3d21b01d7c9dea6e272b7",
+      "bytes": 537761
+    },
+    "GTPU-0353.jpg": {
+      "sha": "fcbb2babbd2b8a176ad8a690ed081bc2b750fc28",
+      "bytes": 775393
+    },
+    "GTPU-0361.jpg": {
+      "sha": "5536640eb118bf58a563e2a87e020f229dd62d9b",
+      "bytes": 692331
+    },
+    "test.png": {
+      "sha": "89b0b10c433a357210d0193f15b656d1067d88f8",
+      "bytes": 4211430
+    }
+  }
+}

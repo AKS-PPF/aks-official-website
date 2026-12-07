@@ -1,0 +1,55 @@
+name: Prepare staging car-photo sync
+
+# Can be called explicitly at @staging from the photo library without adding a
+# dispatch/scheduled workflow to the website's production default branch.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aks-official-staging-car-photo-sync
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: AKS-PPF/aks-official-website
+          ref: staging
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: npm ci --ignore-scripts
+      # Resolve current source main once, so queued pushes coalesce into one
+      # current snapshot instead of applying an older event over newer photos.
+      - name: Synchronize public photo data
+        run: node scripts/car-thumbnails.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build using the resulting snapshot
+        run: npm run build:staging
+      - name: Existing staging safety verification
+        run: node scripts/verify-staging.mjs
+      - name: Prepare a patch for the normal staging PR flow
+        shell: bash
+        run: |
+          git add --intent-to-add -- _colors _data/car_thumbnails.json docs/car-thumbnail-sources.json docs/car-photo-snapshot.json assets/car-thumbnails
+          git diff --binary -- _colors _data/car_thumbnails.json docs/car-thumbnail-sources.json docs/car-photo-snapshot.json assets/car-thumbnails > "$RUNNER_TEMP/car-photo-sync.patch"
+          cp docs/car-thumbnail-sources.json "$RUNNER_TEMP/car-photo-sync-sources.json"
+          printf '%s\n' 'Photo data prepared and staging build completed. Download car-photo-sync.patch, apply on a branch from latest staging, and use the existing PR/CI/merge/deploy flow. This workflow does not write branches or deploy.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: car-photo-sync-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/car-photo-sync.patch
+            ${{ runner.temp }}/car-photo-sync-sources.json
+          retention-days: 14

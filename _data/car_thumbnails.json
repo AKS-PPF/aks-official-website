@@ -1,7 +1,7 @@
 {
   "GTPU-0001": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/test.png",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/test.png",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "6ded5084d9e0ed242287bc9ae1f44d8e07a50fba9cc6c40a350e6fb3f895e3e5",
     "originalBytes": 4211430,
     "images": [
@@ -26,11 +26,13 @@
         "bytes": 122482,
         "sha256": "cfc18b734b83368c4f5c733398871bb9841654bbd9888a9ab43efe2f34ba16e0"
       }
-    ]
+    ],
+    "sourcePath": "test.png",
+    "sourceBlobSha": "89b0b10c433a357210d0193f15b656d1067d88f8"
   },
   "GTPU-0005": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0005.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0005.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "f99a13a073b1f2b14a991699fcb393334ddfa5cfdb51b97a2a61f24527e7ebca",
     "originalBytes": 844379,
     "images": [
@@ -55,11 +57,44 @@
         "bytes": 111528,
         "sha256": "d3a74e6adcfbbdb1b849bd8bdfe8c7b3a3e385a9b433a5dd4a467f969fb87978"
       }
+    ],
+    "sourcePath": "GTPU-0005.jpg",
+    "sourceBlobSha": "dba51c176e22d566b5fa42291def2eee415090b7"
+  },
+  "GTPU-0035": {
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0035.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
+    "sourcePath": "GTPU-0035.jpg",
+    "sourceBlobSha": "107b046944bb9619155adcd816b59378e5be916c",
+    "sourceSha256": "c6cdf7100f74430968a4d7fe0086ab5b6b7ba3f977260be8953c36d714eaa5d6",
+    "originalBytes": 586954,
+    "images": [
+      {
+        "path": "/assets/car-thumbnails/GTPU-0035/c6cdf7100f744309-v2/320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 20694,
+        "sha256": "b0c3bf1b7cb8cc0e1b1435a24a854b6aea0d0004365c9a3c7d3395efe954ecb0"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0035/c6cdf7100f744309-v2/640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 56798,
+        "sha256": "8f651608d381fd8d583fc413dafc8c31ba44209a9653325b32b07d55be6b86a2"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0035/c6cdf7100f744309-v2/960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 96902,
+        "sha256": "cd127f70d98a59adf46a5e124415f5bdea592d97b7964ca5d148053ae4462412"
+      }
     ]
   },
   "GTPU-0051": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0051.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0051.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "86c52b90aa1f2e747220fd37aa9139c7637d911346edeb433394771118f31b77",
     "originalBytes": 1124957,
     "images": [
@@ -84,11 +119,13 @@
         "bytes": 152428,
         "sha256": "6f53bb1a32a1578f0dca9b3044cd0e2c5abbf7f761abbd8c84e1bf09d8b82b45"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0051.jpg",
+    "sourceBlobSha": "f8e44e50bc7961bf8c132227ba8f479141009020"
   },
   "GTPU-0052": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0052.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0052.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "e6668d8a4c1e2fb6086a308bbdf3983a94779c09f87437f954f9e084d95194bb",
     "originalBytes": 787805,
     "images": [
@@ -113,11 +150,13 @@
         "bytes": 75076,
         "sha256": "6d64c4a39186cd18188b46f2db9806a429750b435bd23f29fa27134449ed61c5"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0052.jpg",
+    "sourceBlobSha": "53bdc664cbfbe878d74103cb61f21322619f5dcd"
   },
   "GTPU-0057": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0057.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0057.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "61060b7ffcdbd6b384f1472c7f57f97f4ea6b2ed9538fb343bf3c8615506101e",
     "originalBytes": 740227,
     "images": [
@@ -142,11 +181,44 @@
         "bytes": 86558,
         "sha256": "14ca8499a60a354b21925eb5c62937373d9762a21912271a7cdd1f5fb3e7c39f"
       }
+    ],
+    "sourcePath": "GTPU-0057.jpg",
+    "sourceBlobSha": "a9710ce94585cdf394333cd73b22019cc11e8a06"
+  },
+  "GTPU-0074": {
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0074.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
+    "sourcePath": "GTPU-0074.jpg",
+    "sourceBlobSha": "e686caaf70fdff9bfb559d386bc44a590185c69e",
+    "sourceSha256": "74ea0553e8480545073dea81cec4bba26f43d521c9208faaf10cb790a5acb7e6",
+    "originalBytes": 695564,
+    "images": [
+      {
+        "path": "/assets/car-thumbnails/GTPU-0074/74ea0553e8480545-v2/320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 26270,
+        "sha256": "ee6a01af2ac388a0b8f19269f5bd603c5ebbe9114daa81753594f6bd01d10eeb"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0074/74ea0553e8480545-v2/640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 78688,
+        "sha256": "983ffea688845da686c0161d176df97495d1d74595bc6af9caa1d95dcd71fc54"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0074/74ea0553e8480545-v2/960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 142186,
+        "sha256": "18acabb67a2287b04f8440e79f9e6d97a60f4206b2c5b08ac7a396847f7c5fba"
+      }
     ]
   },
   "GTPU-0106": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0106.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0106.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "66188668707ea2fedf5784e0888f807289020f6c99e2ab7fbb3e6b95e4bc72ba",
     "originalBytes": 1361873,
     "images": [
@@ -171,11 +243,13 @@
         "bytes": 222468,
         "sha256": "52caa47ebfbf0e60cc8b0c3d2eb037783fa9f0a9b2e8d271b341018ad4fe8b16"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0106.jpg",
+    "sourceBlobSha": "7359d704aa18f76056875a35325893d71f8820ef"
   },
   "GTPU-0124": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0124.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0124.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "72fab8d39d7aa4b009e86ab96ff8ef49acf7568858443abdddfbbf305c9221e2",
     "originalBytes": 1238396,
     "images": [
@@ -200,11 +274,13 @@
         "bytes": 191238,
         "sha256": "6ebc2626eff532693587c56ac98471006c5a9422b3fce6d6c71dc6c012b541ab"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0124.jpg",
+    "sourceBlobSha": "2208824d9d3e9e70ad34cbf41fc090b71de095df"
   },
   "GTPU-0133": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0133.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0133.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "b339c7860086a897c5be5b07efc31decf3d1dda682edfd3a488735625da10bde",
     "originalBytes": 619282,
     "images": [
@@ -229,11 +305,13 @@
         "bytes": 98560,
         "sha256": "c1c00bcf24d3f59b5448cb64355f72f7d3d3bbffaf36669da0c8083f2fabe180"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0133.jpg",
+    "sourceBlobSha": "85ff58df6682ddbf51f5f336831ee31c4b96c893"
   },
   "GTPU-0135": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0135.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0135.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "a0b12ff698a1aabcf13c345d3fe2cbd76c1b863bcdc9996023bb10bd3714f889",
     "originalBytes": 907636,
     "images": [
@@ -258,11 +336,13 @@
         "bytes": 120418,
         "sha256": "35f3ebdb408a1ff83bd1dd0d9220f2c98cc828f9e0859c25a7e0c43bd1b09f34"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0135.jpg",
+    "sourceBlobSha": "c7675f86a8eb14ed1a3da995e4c9a458ff46182f"
   },
   "GTPU-0139": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0139.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0139.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "fac3566768daf9d6dc34fe6758605cb35700daf72adb4a783b3e6866d5356124",
     "originalBytes": 891337,
     "images": [
@@ -287,11 +367,13 @@
         "bytes": 102672,
         "sha256": "7efba6beade0c1a528ebe31fd20348aef324e8355b2521418e6edc37a846856f"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0139.jpg",
+    "sourceBlobSha": "4d4a38e4fbdb04997acc2231ff66d8a524d79a38"
   },
   "GTPU-0208": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0208.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0208.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "7c270e3be5395fe2e0051c1fa561650ea5c541cc0f7f6d8fb489fe87fba25f17",
     "originalBytes": 851824,
     "images": [
@@ -316,11 +398,13 @@
         "bytes": 98750,
         "sha256": "9732527565af142976d51459114729a6659990247e23cda76c635bb7ca714614"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0208.jpg",
+    "sourceBlobSha": "fe738e30acf36554fcf1dfdf7c9718f4d92815a1"
   },
   "GTPU-0218": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0218.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0218.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "a881bcbb0ef5146655bf72852a411cf44342faf49da69de0dea9990544b8fb45",
     "originalBytes": 1232630,
     "images": [
@@ -345,11 +429,13 @@
         "bytes": 166284,
         "sha256": "43484e94c2f800ef2b7046fe1a5f8733b55d8b84b3d436dd56b25b3183218a62"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0218.jpg",
+    "sourceBlobSha": "0a2a050afd466b4a8a224f0db868ce286f8b20a9"
   },
   "GTPU-0301": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0301.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0301.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "b34811b74607b9b62d9dc09e5e84415ba9a73fa83cb047b531d8d7d1803b414a",
     "originalBytes": 1301549,
     "images": [
@@ -374,11 +460,44 @@
         "bytes": 186326,
         "sha256": "98bb3f59b47e37b917b092abfacb93fe70cd505747e6a74afc35ff531a5f140e"
       }
+    ],
+    "sourcePath": "GTPU-0301.jpg",
+    "sourceBlobSha": "ba9f2c35da9bfb9ddf8b71f8b7a7cb4e3a8b3117"
+  },
+  "GTPU-0334": {
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0334.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
+    "sourcePath": "GTPU-0334.jpg",
+    "sourceBlobSha": "255011711faed7deb9a3d21b01d7c9dea6e272b7",
+    "sourceSha256": "0d4e0ae9f0eb2e43fb0510c7916b38a771059fa31795f5346ab1bf327cecfe25",
+    "originalBytes": 537761,
+    "images": [
+      {
+        "path": "/assets/car-thumbnails/GTPU-0334/0d4e0ae9f0eb2e43-v2/320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 24518,
+        "sha256": "4e1fea4c704aef0788bae157ebedf683f08a2b2fc238f487d2fcca43ee314a07"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0334/0d4e0ae9f0eb2e43-v2/640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 70354,
+        "sha256": "817b07ea1f9b43efb1e305f828e16b2256aafd9b8e454e31bc5abe9d0111de0d"
+      },
+      {
+        "path": "/assets/car-thumbnails/GTPU-0334/0d4e0ae9f0eb2e43-v2/960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 126354,
+        "sha256": "679427eadcbba32f910ce028f553c55486275a01d61c2075f21156e2f969c50c"
+      }
     ]
   },
   "GTPU-0353": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0353.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0353.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "e8bff03c09b8967f5b9b5f110dd66422536d709d7c4a338e93c09fe6e32ed7e3",
     "originalBytes": 775393,
     "images": [
@@ -403,11 +522,13 @@
         "bytes": 85352,
         "sha256": "7b0d5c021f8992831125a74b8d4300b363a743887530d8cf304eb4a15e4a59f7"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0353.jpg",
+    "sourceBlobSha": "fcbb2babbd2b8a176ad8a690ed081bc2b750fc28"
   },
   "GTPU-0361": {
-    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/c78ca99e78b736edb183723d4728ff050485eb05/GTPU-0361.jpg",
-    "sourceCommit": "c78ca99e78b736edb183723d4728ff050485eb05",
+    "source": "https://raw.githubusercontent.com/AKS-PPF/color-ppf-car-images/f6715ba1ec90c464065c066ee5c457f922bab6f6/GTPU-0361.jpg",
+    "sourceCommit": "f6715ba1ec90c464065c066ee5c457f922bab6f6",
     "sourceSha256": "5fd35b9e7b5a731d1f6472723dea85828673db3a52add7c26e57b5656eb94b0e",
     "originalBytes": 692331,
     "images": [
@@ -432,6 +553,8 @@
         "bytes": 104080,
         "sha256": "5bf1396eec5a181a91846fe767fc0688b54f7df9c358116c2b317e9e3756af04"
       }
-    ]
+    ],
+    "sourcePath": "GTPU-0361.jpg",
+    "sourceBlobSha": "5536640eb118bf58a563e2a87e020f229dd62d9b"
   }
 }

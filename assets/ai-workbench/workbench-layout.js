@@ -8,79 +8,128 @@ export function wireWorkbenchLayout({ document, window, movePreview, openPreview
   const get = id => document.getElementById(id), root = document.documentElement;
   // The DOM substitute intentionally tests orchestration separately from native gesture/layout APIs.
   if (!get('stage')?.addEventListener) return;
-  const header = get('site-header'), search = get('color-search');
-  const workspace = get('ai-workbench') || get('workbench');
-  let collapsed = false, keyboard = false, previousHeader = false, gesture = null, suppressClickUntil = 0, headerGesture = null;
-  let wheelDistance = 0, lastWheelAt = 0;
-  let baseHeight = window.innerHeight;
+  const header = get('site-header'), search = get('color-search'), list = get('color-scroll');
+  let hiddenHeight = 0, collapsed = false, keyboard = false, previousHeader = 0, gesture = null, suppressClickUntil = 0;
+  let tracking = false, touching = false, scrollFrame = null, settleTimer = null, lastTop = 0;
+  let direction = 0, directionDistance = 0, baseHeight = window.innerHeight;
   const mobile = () => window.innerWidth < 992;
   const modalOpen = () => Boolean(document.querySelector('dialog[open], .aks-mobile-menu.is-open'));
-  const canMoveHeader = target => mobile() && !keyboard && document.activeElement !== search && !modalOpen()
-    && Math.abs((window.visualViewport?.scale || 1) - 1) < .05
-    && !target.closest('input,textarea,select,[contenteditable="true"]');
-  const setHeader = next => {
-    collapsed = mobile() && next;
+  const canMoveHeader = () => mobile() && !keyboard && document.activeElement !== search && !modalOpen()
+    && Math.abs((window.visualViewport?.scale || 1) - 1) < .05;
+  const headerHeight = () => header.getBoundingClientRect().height;
+  const listPosition = () => Math.max(0, Math.min(list.scrollTop, Math.max(0, list.scrollHeight - list.clientHeight)));
+  function paintHeader(value, followScroll = false) {
+    const height = headerHeight();
+    hiddenHeight = mobile() ? Math.max(0, Math.min(height, value)) : 0;
+    collapsed = height > 0 && hiddenHeight >= height - .5;
+    root.classList.toggle('header-tracking', followScroll);
     root.classList.toggle('header-collapsed', collapsed);
+    root.style.setProperty('--aks-header-hidden', `${hiddenHeight}px`);
     header.inert = collapsed; header.setAttribute('aria-hidden', String(collapsed));
-  };
+  }
+  function stopTracking() {
+    tracking = false; touching = false;
+    if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
+    scrollFrame = settleTimer = null;
+    root.classList.remove('header-tracking');
+    lastTop = listPosition();
+  }
+  function settleHeader() {
+    if (touching) return;
+    const allowed = canMoveHeader(), wasTracking = tracking;
+    stopTracking();
+    if (!allowed || !wasTracking) return;
+    const hide = directionDistance >= 12 ? direction > 0 : hiddenHeight >= headerHeight() / 2;
+    paintHeader(hide ? headerHeight() : 0);
+  }
+  function queueSettle() {
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
+    // Wait for native momentum to finish instead of interrupting it on touchend.
+    settleTimer = window.setTimeout(settleHeader, 120);
+  }
+  function startTracking() {
+    if (!canMoveHeader()) return false;
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
+    settleTimer = null;
+    if (!tracking) {
+      // A new gesture can interrupt the 280ms settle. Continue from the rendered
+      // position, not its previous endpoint, so reversing never snaps the header.
+      const transform = window.getComputedStyle(header).transform;
+      if (transform && transform !== 'none' && window.DOMMatrixReadOnly) {
+        hiddenHeight = Math.max(0, Math.min(headerHeight(), -new window.DOMMatrixReadOnly(transform).m42));
+      }
+      paintHeader(hiddenHeight, true);
+      direction = 0; directionDistance = 0;
+    }
+    tracking = true; lastTop = listPosition();
+    return true;
+  }
+  function followList() {
+    scrollFrame = null;
+    const top = listPosition(), max = Math.max(0, list.scrollHeight - list.clientHeight);
+    // Expanding the viewport at the last row may clamp scrollTop. That layout
+    // adjustment is not an upward user scroll and must not reverse the header.
+    const delta = top - Math.min(lastTop, max);
+    lastTop = top;
+    if (!tracking || !canMoveHeader()) return;
+    if (Math.abs(delta) > .1) {
+      const nextDirection = Math.sign(delta);
+      directionDistance = nextDirection === direction ? directionDistance + Math.abs(delta) : Math.abs(delta);
+      direction = nextDirection;
+      paintHeader(hiddenHeight + delta, true);
+    }
+    queueSettle();
+  }
   const viewport = () => {
     const visual = window.visualViewport, zoomed = visual && Math.abs(visual.scale - 1) > .05;
     if (zoomed) return; // Never counteract browser pinch zoom.
     const height = visual?.height || window.innerHeight;
     if (document.activeElement !== search) baseHeight = Math.max(height, window.innerHeight);
     const open = mobile() && document.activeElement === search && baseHeight - height > 120;
-    if (open && !keyboard) { previousHeader = collapsed; setHeader(true); }
-    if (!open && keyboard) setHeader(previousHeader);
+    if (open && !keyboard) { previousHeader = hiddenHeight; stopTracking(); paintHeader(headerHeight()); }
+    if (!open && keyboard) paintHeader(previousHeader);
     keyboard = open; root.classList.toggle('search-keyboard', keyboard);
     root.style.setProperty('--workbench-height', `${Math.round(height)}px`);
     root.style.setProperty('--visual-top', `${Math.round(visual?.offsetTop || 0)}px`);
-    if (!mobile()) setHeader(false);
+    if (!mobile()) { stopTracking(); paintHeader(0); }
+    else if (collapsed) paintHeader(headerHeight(), tracking);
   };
   window.visualViewport?.addEventListener('resize', viewport);
   window.visualViewport?.addEventListener('scroll', viewport);
   window.addEventListener('resize', viewport);
   search.addEventListener('focus', viewport); search.addEventListener('blur', () => window.requestAnimationFrame(viewport));
-  workspace.addEventListener('touchstart', event => {
-    headerGesture = event.touches.length === 1 && canMoveHeader(event.target)
-      ? { x: event.touches[0].clientX, y: event.touches[0].clientY, anchor: event.touches[0].clientY, vertical: false } : null;
+  // Only the color scroller supplies header movement. No workspace/photo-region
+  // vertical gesture listener and no preventDefault or scrollTop assignment.
+  list.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || !startTracking()) { stopTracking(); return; }
+    touching = true;
   }, { passive: true });
-  workspace.addEventListener('touchmove', event => {
-    if (!headerGesture) return;
-    if (event.touches.length !== 1 || !canMoveHeader(event.target)) { headerGesture = null; return; }
-    const y = event.touches[0].clientY, dx = event.touches[0].clientX - headerGesture.x, dy = y - headerGesture.y;
-    if (!headerGesture.vertical) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
-      // Lock horizontal gestures to photo navigation, even if the finger later drifts vertically.
-      if (Math.abs(dx) > Math.abs(dy) * 1.4) { headerGesture = null; return; }
-      if (Math.abs(dy) <= Math.abs(dx) * 1.4) return;
-      headerGesture.vertical = true;
-    }
-    if (gesture) gesture.cancelled = true;
-    suppressClickUntil = performance.now() + 500;
-    // Measure from the latest extreme. A deliberate reversal can reveal the header
-    // at any list depth, while small finger jitter cannot toggle it repeatedly.
-    headerGesture.anchor = collapsed ? Math.min(headerGesture.anchor, y) : Math.max(headerGesture.anchor, y);
-    if (!collapsed && headerGesture.anchor - y >= 28 || collapsed && y - headerGesture.anchor >= 36) {
-      setHeader(!collapsed); headerGesture.anchor = y;
-    }
-    // Never cancel or rewrite native vertical scrolling: the same gesture keeps
-    // moving the color list while the existing 280ms layout transition runs.
+  list.addEventListener('touchmove', event => {
+    if (event.touches.length !== 1) stopTracking();
   }, { passive: true });
-  workspace.addEventListener('touchcancel', () => { headerGesture = null; });
-  workspace.addEventListener('touchend', () => { headerGesture = null; });
-  workspace.addEventListener('wheel', event => {
-    if (!canMoveHeader(event.target) || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) { wheelDistance = 0; return; }
-    const now = performance.now(), delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-    if (now - lastWheelAt > 180 || Math.sign(delta) !== Math.sign(wheelDistance)) wheelDistance = 0;
-    lastWheelAt = now; wheelDistance += delta;
-    if (Math.abs(wheelDistance) >= (wheelDistance > 0 ? 28 : 36)) { setHeader(wheelDistance > 0); wheelDistance = 0; }
+  list.addEventListener('touchend', () => { touching = false; if (tracking) queueSettle(); }, { passive: true });
+  list.addEventListener('touchcancel', () => { touching = false; if (tracking) queueSettle(); }, { passive: true });
+  list.addEventListener('wheel', event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    if (!tracking) startTracking();
+    if (tracking) queueSettle();
   }, { passive: true });
+  list.addEventListener('scroll', () => {
+    if (scrollFrame === null) scrollFrame = window.requestAnimationFrame(followList);
+  }, { passive: true });
+  list.addEventListener('scrollend', () => { if (!touching && tracking) queueSettle(); });
   const stage = get('stage');
   stage.addEventListener('touchstart', event => {
     gesture = canPreview() && event.target === get('preview') && event.touches.length === 1
       ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
   }, { passive: true });
-  stage.addEventListener('touchmove', event => { if (event.touches.length !== 1 && gesture) gesture.cancelled = true; }, { passive: true });
+  stage.addEventListener('touchmove', event => {
+    if (!gesture) return;
+    if (event.touches.length !== 1) { gesture.cancelled = true; return; }
+    const dx = event.touches[0].clientX - gesture.x, dy = event.touches[0].clientY - gesture.y;
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.4) gesture.cancelled = true;
+  }, { passive: true });
   stage.addEventListener('touchcancel', () => { gesture = null; suppressClickUntil = performance.now() + 500; });
   stage.addEventListener('touchend', event => {
     const start = gesture; gesture = null;

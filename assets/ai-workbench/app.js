@@ -11,6 +11,8 @@ import { workbenchLocale } from './workbench-locale.js';
 import { createDialogUI } from './dialog-ui.js';
 import { createResultShare } from './result-share.js';
 import { createGenerationProgress } from './generation-progress.js';
+import { readPublicCatalog } from '../ai-integration/public-catalog.js';
+import { takeColorEntryIntent } from './color-entry.js';
 const ui = workbenchLocale();
 document.documentElement.lang = ui.language;
 ui.apply(document);
@@ -21,6 +23,8 @@ window.addEventListener('offline', () => generationProgress.stop());
 const dialogs = createDialogUI({ document });
 const configuredAdapter = document.documentElement.getAttribute('data-api-adapter') || 'local';
 const integratedWorkbench = document.documentElement.getAttribute('data-workbench-integration') === 'jekyll';
+const publicColors = integratedWorkbench ? readPublicCatalog(document) : [];
+let colorEntryIntent = integratedWorkbench && takeColorEntryIntent({ location, history: window.history, performance, colors: publicColors });
 let initialPickerCreated = false;
 function notifyIntegration(name, detail) {
   if (integratedWorkbench) document.dispatchEvent(new CustomEvent(`aks:workbench-${name}`, { detail }));
@@ -82,11 +86,46 @@ function photoReady() {
     ? (upload ? ui.text('ui004') : ui.text('ui005'))
     : ui.text('ui006'));
 }
+function publicBrowsing() { return publicColors.length > 0 && (initializing || !sessionReady); }
+function mergePublicColors(serverColors) {
+  if (!publicColors.length) return serverColors;
+  const authoritative = new Map(serverColors.map(color => [color.id, color]));
+  const combined = publicColors.map(color => {
+    const server = authoritative.get(color.id); authoritative.delete(color.id);
+    // Public data controls presentation only. Readiness always comes from the API.
+    return server ? { ...color, ...server, thumbnailUrl: color.thumbnailUrl, publicPreview: false } : color;
+  });
+  return [...combined, ...authoritative.values()];
+}
+function mountPicker(colors, revealInitialSelection = false) {
+  if (picker) picker.update(colors, { selectedId: selected.id });
+  else picker = createColorPicker({ document, colors, selectedId: selected.id, onSelect: chooseColor,
+    revealInitialSelection, openDialog: dialogs.open, closeDialog: dialogs.close });
+  initialPickerCreated = true;
+}
+function bootstrapPublicColors() {
+  if (!publicColors.length) return;
+  adapter = createApiAdapter(configuredAdapter); sessionReady = false; busy = true;
+  const query = new URLSearchParams(location.search);
+  const requested = query.getAll('color').length === 1 && !query.has('colors') ? query.get('color') : null;
+  selected = publicColors.find(color => color.id === requested) || publicColors[0];
+  config = { mode: 'real', realEnabled: false, colors: publicColors };
+  mountPicker(publicColors, Boolean(requested && selected.id === requested));
+  renderSelectedColor(); controls();
+}
+function finishPhotoEntry() { $('workbench').removeAttribute('data-entry-loading'); }
+function openEntryColorAfterPhoto(id) {
+  if (!colorEntryIntent || initializing || !sessionReady || busy || hasPendingSubmission()
+    || upload?.id !== id || !selected || !familyStore.read(id).canView) return;
+  colorEntryIntent = false;
+  renderSelectedColor(); controls();
+  if (!$('color-dialog').open) dialogs.open($('color-dialog'));
+}
 function persist() { localStorage.setItem(STORAGE, JSON.stringify(state)); }
 function hasPendingSubmission() { return Boolean(state.requestId || state.safetyCheck || state.jobId && !state.colorId); }
 function controls() {
   const family = renderFamilyState();
-  const sessionBlocked = adapter.cloud && !sessionReady;
+  const sessionBlocked = adapter.cloud && (!sessionReady || initializing);
   const differentColor = state.colorId && selected && state.colorId !== selected.id;
   $('generate').disabled = sessionBlocked || busy || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || Boolean(differentColor) || !family.canGenerate;
   $('generate').textContent = phase === 'unknown' ? ui.text('ui007') : busy ? ui.text('ui008') : !upload ? ui.text('ui009')
@@ -104,7 +143,7 @@ function controls() {
   $('recent-upload').disabled = sessionBlocked || busy && !photoOperation || !selected;
   for (const [index, button] of [...$('recent-list').children].entries()) button.disabled = busy || !familyStore.read(recentPhotos[index]?.id).canView;
   $('history-refresh').disabled = !upload || !family.canView;
-  picker?.lock(busy || hasPendingSubmission() || sessionBlocked);
+  picker?.lock(!publicBrowsing() && (busy || hasPendingSubmission() || sessionBlocked));
   $('catalog-refresh').disabled = busy || hasPendingSubmission() || sessionBlocked;
   $('compare-open').disabled = comparisonPending || comparisonIds.size < 2 || comparisonIds.size > 3;
   renderCarousel();
@@ -936,9 +975,10 @@ async function invalidatePhoto() {
   status(ui.text('ui137')); controls();
 }
 async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
-  if (busy && !knownJob) return;
+  if (busy && !knownJob || initializing && !automatic && !knownJob) return;
   busy = true; controls(); clearPhoto();
   const selectionRevision = photoRevision;
+  let chosen = false;
   try {
     let selectedPhoto = recentPhotos.find(photo => photo.id === id) || { id };
     if (knownJob) {
@@ -956,6 +996,7 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
       if (automatic) status(ui.text('ui140'));
       await recent().catch(() => {});
       closeRecent();
+      chosen = photoRevision === selectionRevision && upload?.id === id;
     }
   } catch (error) {
     if (error.status === 409 && !['generation-cutoff', 'family-review-required', 'request-conflict'].includes(error.code)) {
@@ -970,7 +1011,9 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
     }
     if (!knownJob && !state.requestId) { state = {}; persist(); }
     status(error.message); setPhase(knownJob || state.requestId ? 'unknown' : 'empty', ui.text('ui143'), 'error');
+    if (automatic) throw error;
   } finally { if (!knownJob && !state.requestId && !state.safetyCheck) busy = false; renderRecent(); controls(); }
+  if (chosen && !automatic && !knownJob) openEntryColorAfterPhoto(id);
 }
 async function watch(job) {
   if (polling) return;
@@ -1156,7 +1199,7 @@ function cancelPhotoPreparation({ replacing = false } = {}) {
 $('photo-cancel').onclick = () => cancelPhotoPreparation();
 async function selectVehicleFile(input) {
   const file = input.files[0];
-  if (!file || adapter.cloud && !sessionReady || busy && !photoOperation || !config || !selected) return;
+  if (!file || initializing || adapter.cloud && !sessionReady || busy && !photoOperation || !config || !selected) return;
   cancelPhotoPreparation({ replacing: true }); input.value = '';
   $('photo-error').hidden = true; $('photo-error').textContent = '';
   resetTimeContext('photo-operation-changed');
@@ -1210,7 +1253,7 @@ async function selectVehicleFile(input) {
     releasePreparedPhoto(operation); hidePhotoPreparation(); photoOperation = null; busy = false; controls();
     const revision = photoRevision;
     await recent({ isCurrent: () => photoRevision === revision && !photoOperation }).catch(() => {});
-    if (photoRevision === revision && !photoOperation) closeRecent();
+    if (photoRevision === revision && !photoOperation) { closeRecent(); openEntryColorAfterPhoto(next.id); }
   } catch (error) {
     if (!current()) return;
     if (adapter.cloud && [401, 403].includes(error.status)) invalidateCloudSession(error.code);
@@ -1226,7 +1269,7 @@ async function selectVehicleFile(input) {
 $('file').onchange = () => selectVehicleFile($('file'));
 $('camera-file').onchange = () => selectVehicleFile($('camera-file'));
 $('generate').onclick = async () => {
-  if (adapter.cloud && !sessionReady || busy || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || state.colorId && state.colorId !== selected.id) return;
+  if (initializing || adapter.cloud && !sessionReady || busy || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || state.colorId && state.colorId !== selected.id) return;
   if (!familyStore.read(upload.id).canGenerate) { controls(); return; }
   const input = { uploadId: upload.id, colorId: selected.id, requestId: crypto.randomUUID(), mode: config.mode };
   busy = true; controls(); $('color-dialog').close(); generationStage(1, input);
@@ -1334,7 +1377,7 @@ try {
   const nextConfig = await adapter.initialize(request, colorQuery, { createSession,
     allowDefaultColor: integratedWorkbench, allowGuest: !resume && configuredAdapter === 'cloud-browser' && !hasPendingSubmission() });
   if (serial !== initializationSerial) return;
-  config = nextConfig; sessionReady = true; $('session-actions').hidden = true;
+  config = { ...nextConfig, colors: mergePublicColors(nextConfig.colors) }; sessionReady = true; $('session-actions').hidden = true;
   $('timing-support').hidden = adapter.capabilities.timing;
   if (adapter.cloud) $('timing-support').textContent = ui.text('ui200');
   const limits = uploadLimits();
@@ -1363,14 +1406,11 @@ try {
   $('generation-notice').textContent = real ? '' : ui.text('ui222');
   if ($('brand-logo')) $('brand-logo').src = ui.navigation.logo;
   $('processing-title').textContent = real ? ui.text('ui223') : ui.text('ui224');
-  selected = config.colors.find(color => color.id === config.selectedColorId) || config.colors[0];
+  selected = config.colors.find(color => color.id === selected?.id)
+    || config.colors.find(color => color.id === config.selectedColorId) || config.colors[0];
   $('color-title').textContent = adapter.cloud && !real ? ui.text('ui227') : ui.text('ui228');
   $('color-guidance').textContent = config.mode === 'mock' && adapter.cloud ? ui.text('ui229') : ui.text('ui230');
-  picker?.destroy();
-  picker = createColorPicker({ document, colors: config.colors, selectedId: selected.id, onSelect: chooseColor,
-    revealInitialSelection: integratedWorkbench && !initialPickerCreated && colorQuery.has('color'),
-    openDialog: dialogs.open, closeDialog: dialogs.close });
-  initialPickerCreated = true;
+  mountPicker(config.colors, integratedWorkbench && !initialPickerCreated && colorQuery.has('color'));
   renderSelectedColor();
   state = JSON.parse(localStorage.getItem(STORAGE) || '{}');
   const claim = new URLSearchParams(location.hash.slice(1)).get('claim');
@@ -1381,20 +1421,18 @@ try {
     state = { uploadId: imported.uploadId, colorId: selected.id }; persist();
   }
   const photos = await recent();
-  $('workbench').removeAttribute('data-entry-loading');
-  photoReady();
   const active = photos.activeJobs?.find(job => job.requestId === state.requestId)
     || ((!adapter.cloud || !state.requestId) ? photos.activeJobs?.[0] : null);
   if (active) {
     state = { uploadId: active.uploadId, colorId: active.colorId, requestId: active.requestId, jobId: active.id }; persist();
-    await selectPhoto(active.uploadId, { knownJob: active }); await recover();
+    await selectPhoto(active.uploadId, { knownJob: active }); finishPhotoEntry(); await recover();
   } else if (state.requestId || state.jobId && !state.colorId) {
     // An interrupted POST response is still queried once; never automatically POST.
     const pendingId = state.uploadId;
     if (photos.uploads.some(item => item.id === pendingId)) {
       setUpload(pendingId); await history().catch(() => {});
     } else { clearPhoto(); state.uploadId = null; persist(); }
-    await recover();
+    finishPhotoEntry(); await recover();
   } else {
     const unavailable = photos.selectionUnavailable || state.uploadId && !photos.uploads.some(item => item.id === state.uploadId);
     const hinted = photos.uploads.find(item => item.id === photos.selectedUploadId)
@@ -1403,11 +1441,17 @@ try {
     if (hinted) await selectPhoto(hinted.id, { automatic: true });
     else { clearPhoto(); photoReady(); if (unavailable) status(ui.text('ui232')); }
   }
+  // Keep the private placeholder until a recovered image can actually be drawn.
+  // decode() reuses the existing protected IMG request; it never fetches a copy.
+  if (upload && !$('preview').hidden) await $('preview').decode().catch(() => {});
+  finishPhotoEntry();
+  if (!hasPendingSubmission() && state.colorId !== selected.id) { state.colorId = selected.id; persist(); }
   controls();
   notifyIntegration('ready', { selectedColorId: selected.id });
 } catch (error) {
   if (serial !== initializationSerial) return;
-  $('workbench').removeAttribute('data-entry-loading');
+  finishPhotoEntry();
+  $('upload-empty').hidden = true;
   showProblem(error.message);
   if (adapter.cloud) {
     sessionReady = false; resetTimeContext('session-revalidation-required'); $('session-actions').hidden = false;
@@ -1416,11 +1460,12 @@ try {
   }
   if (!selected) $('selected').textContent = ui.text('ui233'); setPhase('invalid', ui.text('ui234'), 'error'); status(error.message || ui.text('ui235')); busy = true; controls();
 }
-finally { initializing = false; $('session-check').disabled = false; $('session-create').disabled = false; void prepareVisibleShare(); }
+finally { initializing = false; controls(); $('session-check').disabled = false; $('session-create').disabled = false; void prepareVisibleShare(); }
 }
 $('session-check').onclick = () => initializeWorkbench();
 $('session-create').onclick = () => initializeWorkbench({ createSession: true });
 wireConsumer();
+bootstrapPublicColors();
 await initializeWorkbench();
 
 // Resuming never creates a new anonymous Owner or replays a paid submission.
@@ -1552,8 +1597,8 @@ function renderSelectedColor() {
   notifyIntegration('selected', { id: selected.id, name: card.name });
   $('selected').textContent = card.name; $('color-english').textContent = card.english;
   $('color-code').textContent = ui.text('ui243') + card.code; $('color-series').textContent = card.series;
-  $('reference-state').textContent = selected.generationReady ? '' : colorStatus(selected);
-  $('reference-state').hidden = selected.generationReady === true;
+  $('reference-state').textContent = selected.generationReady || selected.publicPreview ? '' : colorStatus(selected);
+  $('reference-state').hidden = selected.generationReady === true || selected.publicPreview === true;
   const image = $('color-reference'); image.removeAttribute('src'); image.hidden = true;
   $('color-image-error').hidden = Boolean(card.image);
   if (card.image) { image.alt = ui.text('ui244' , card.code, card.name); image.hidden = false; image.src = card.image;
@@ -1561,21 +1606,25 @@ function renderSelectedColor() {
   }
 }
 function chooseColor(color) {
-  if (busy || hasPendingSubmission() || adapter.cloud && !sessionReady) return false;
-  selected = color; state.colorId = color.id; persist();
+  const publicOnly = publicBrowsing();
+  if (!publicOnly && (busy || hasPendingSubmission() || adapter.cloud && !sessionReady)) return false;
+  selected = color;
+  // A public selection must not overwrite an unresolved private request restored
+  // from storage while Session/Owner/Family checks are still in flight.
+  if (!publicOnly) { state.colorId = color.id; persist(); }
   const query = new URLSearchParams(location.search); query.delete('colors'); query.set('color', color.id);
   window.history.replaceState(null, '', location.pathname + '?' + query.toString());
-  renderSelectedColor(); picker?.select(color.id); photoReady(); controls();
-  if (!$('color-dialog').open) dialogs.open($('color-dialog'));
+  renderSelectedColor(); picker?.select(color.id); if (!publicOnly) photoReady(); controls();
+  if (!publicOnly && !$('color-dialog').open) dialogs.open($('color-dialog'));
   return true;
 }
 async function refreshCatalog() {
   if (!adapter.cloud || config?.mode !== 'real') return;
   try {
     const next = adapter.normalizeCatalog(await request('/api/colors'));
-    config.colors = next.colors; config.catalogVersion = next.catalogVersion; config.activeCatalogVersion = next.activeCatalogVersion;
-    selected = next.colors.find(color => color.id === selected.id) || { ...selected, generationReady: false, referenceStatus: 'missing', imageUrl: null };
-    picker?.update(next.colors); renderSelectedColor();
+    config.colors = mergePublicColors(next.colors); config.catalogVersion = next.catalogVersion; config.activeCatalogVersion = next.activeCatalogVersion;
+    selected = config.colors.find(color => color.id === selected.id) || { ...selected, generationReady: false, referenceStatus: 'missing', imageUrl: null };
+    picker?.update(config.colors, { selectedId: selected.id }); renderSelectedColor();
   } catch (error) {
     if (selected) selected = { ...selected, generationReady: false };
     controls(); throw error;
