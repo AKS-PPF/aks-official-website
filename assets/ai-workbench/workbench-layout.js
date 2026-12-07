@@ -9,7 +9,8 @@ export function wireWorkbenchLayout({ document, window, movePreview, openPreview
   // The DOM substitute intentionally tests orchestration separately from native gesture/layout APIs.
   if (!get('stage')?.addEventListener) return;
   const list = get('color-scroll'), header = get('site-header'), search = get('color-search');
-  let collapsed = false, keyboard = false, previousHeader = false, gesture = null, suppressClickUntil = 0, listGesture = null;
+  const workspace = get('ai-workbench') || get('workbench');
+  let collapsed = false, keyboard = false, previousHeader = false, gesture = null, suppressClickUntil = 0, headerGesture = null;
   let baseHeight = window.innerHeight;
   const mobile = () => window.innerWidth < 992;
   const modalOpen = () => Boolean(document.querySelector('dialog[open]'));
@@ -35,22 +36,31 @@ export function wireWorkbenchLayout({ document, window, movePreview, openPreview
   window.visualViewport?.addEventListener('scroll', viewport);
   window.addEventListener('resize', viewport);
   search.addEventListener('focus', viewport); search.addEventListener('blur', () => window.requestAnimationFrame(viewport));
-  list.addEventListener('touchstart', event => {
-    listGesture = mobile() && !keyboard && !modalOpen() && event.touches.length === 1
-      ? { x: event.touches[0].clientX, y: event.touches[0].clientY, top: list.scrollTop, handled: false } : null;
+  workspace.addEventListener('touchstart', event => {
+    const inList = list.contains(event.target);
+    headerGesture = mobile() && !keyboard && !modalOpen() && Math.abs((window.visualViewport?.scale || 1) - 1) < .05
+      && event.touches.length === 1 && (inList || collapsed) && !event.target.closest('input,textarea,select')
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY, inList, top: list.scrollTop } : null;
   }, { passive: true });
-  list.addEventListener('touchmove', event => {
-    if (!listGesture || event.touches.length !== 1 || listGesture.handled) return;
-    const dx = event.touches[0].clientX - listGesture.x, dy = event.touches[0].clientY - listGesture.y;
+  workspace.addEventListener('touchmove', event => {
+    if (!headerGesture || event.touches.length !== 1) return;
+    const dx = event.touches[0].clientX - headerGesture.x, dy = event.touches[0].clientY - headerGesture.y;
     if (Math.abs(dy) < 24 || Math.abs(dy) <= Math.abs(dx) * 1.4) return;
-    if (dy < 0 && !collapsed || dy > 42 && collapsed && listGesture.top <= 1 && list.scrollTop <= 1) {
-      event.preventDefault(); setHeader(dy < 0); listGesture.handled = true;
+    const hide = dy < 0 && !collapsed && headerGesture.inList;
+    const reveal = dy > 42 && collapsed && (!headerGesture.inList || headerGesture.top <= 1 && list.scrollTop <= 1);
+    if (hide || reveal) {
+      if (event.cancelable) event.preventDefault();
+      if (gesture) gesture.cancelled = true;
+      suppressClickUntil = performance.now() + 500;
+      setHeader(hide); headerGesture = null;
     }
   }, { passive: false });
-  list.addEventListener('touchcancel', () => { listGesture = null; });
-  list.addEventListener('wheel', event => {
-    if (!mobile() || keyboard || modalOpen() || Math.abs(event.deltaY) < 14) return;
-    if (!collapsed && event.deltaY > 0 || collapsed && list.scrollTop <= 1 && event.deltaY < -35) {
+  workspace.addEventListener('touchcancel', () => { headerGesture = null; });
+  workspace.addEventListener('touchend', () => { headerGesture = null; });
+  workspace.addEventListener('wheel', event => {
+    if (!mobile() || keyboard || modalOpen() || event.ctrlKey || Math.abs(event.deltaY) < 14 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const inList = list.contains(event.target);
+    if (!collapsed && inList && event.deltaY > 0 || collapsed && (!inList || list.scrollTop <= 1) && event.deltaY < -35) {
       event.preventDefault(); setHeader(event.deltaY > 0);
     }
   }, { passive: false });
