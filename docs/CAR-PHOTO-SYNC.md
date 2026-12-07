@@ -39,33 +39,56 @@ npm run build:staging
 Jekyll 依 `image_car` 加上成功建立的縮圖紀錄，把有確認完工照的色號穩定分組在前；
 各組內保留原始色號順序。訪客開頁時不逐色查圖，仍每批 16 張，切換才載入完工照。
 
-## 來源 push 觸發與目前限制
+## 自動觸發與發布
 
-本輪新增 `.github/workflows/car-photo-sync.yml`，提供可直接以 `@staging` 呼叫的
-`workflow_call` 入口。來源 hook 範本在 `docs/car-photo-source-push.example.yml`：
-照片庫一次 push 上傳或替換一批圖片後，呼叫同步流程；排隊中的多批會取處理時最新快照，
-只同步有變動的檔案，完成既有建置與安全檢查，產出包含二進位縮圖的 patch artifact。
+圖片庫 `AKS-PPF/color-ppf-car-images` 的
+`.github/workflows/notify-website-staging.yml` 呼叫官網
+`.github/workflows/car-photo-sync.yml@staging`。入口檔案的相同副本保留於
+`docs/car-photo-source-push.example.yml`。
 
-**來源 hook 尚未安裝，所以現在上傳新照片不會自行觸發官網更新。**
-本輪不修改來源圖片庫的 `main`、官網正式 `main`，也不把本機廣泛權限憑證搬進 CI。
-此入口本身只需要公開庫讀取權限，不含自動寫入、合併或發布能力。
+來源 `main` 一次 push 新增或替換 JPG／JPEG／PNG／WebP 後自動觸發；大小寫副檔名都支援。
+同一流程序列處理多批，取執行時的最新圖片庫快照，避免較舊事件覆蓋較新照片。
+只有來源庫 `main` 的 push 或手動 workflow_dispatch 能啟動這個發布入口。
 
-要接通來源 push → staging 自動更新，還缺：
+流程會：
 
-1. 核准在圖片庫 `main` 安裝範本 workflow，以及允許呼叫此跨庫 reusable workflow。
-2. 專用 GitHub App 或限官網庫的 credential：`contents: write`、`pull_requests: write`，
-   用於建立同步分支與 PR，並依既有保護規則在 CI 通過後合併至 `staging`。
-   若改用 `repository_dispatch` 還需接收端位於預設分支；本輪不採用它，以免修改正式 `main`。
-3. 專用 Cloudflare `Cloudflare Pages: Edit` API Token（限所需帳號）與 Account ID，
-   將部署限定至 `aks-official-staging`。目前官網 Actions 沒有部署 secrets。
+1. 從官網最新 `staging` 同步照片資料，僅允許對應照片欄位、縮圖與來源清單變更。
+2. 建立獨立照片同步分支與以 `staging` 為目標的 PR。
+3. 等該 PR 精確 head commit 的既有 `staging-site.yml` 成功，再合併；不略過分支保護。
+4. 等合併後 staging 的既有 CI 成功，建置同一 commit，沿用發布腳本部署。
+5. 核對固定網址的 `staging-build.json` 與部署 commit 一致。
 
-hook 安裝後，先可自動取得 artifact，再用既有 PR 流程套用：
+流程硬性限定官網 repository、`staging` 分支與 Cloudflare Pages 專案
+`aks-official-staging`。不修改官網 `main`、正式網域、DNS 或 Railway，不執行生成。
+無照片差異時不建立空 commit／空 PR，可重用目前 staging 完成建置與發布。
 
-```sh
-git apply --index /path/to/car-photo-sync.patch
-```
+固定網址只有在合併、CI、建置及 Cloudflare 發布成功後才反映新照片。
+單純完成圖片庫上傳還不代表測試站已更新；一般需等待該次 Actions 執行完成。
 
-若有衝突，不以整批覆寫解決；從最新 staging 再執行同步即可。
-固定網址 `https://aks-official-staging.pages.dev` 只有在正常 PR 合併、建置及 Cloudflare
-部署成功後才反映新照片。僅上傳來源圖片、產出 artifact 或通過建置都不代表已發布。
-本輪資料由同一個功能 PR 完成合併與部署；正式官網仍須另外核准發布。
+## 憑證設定
+
+跨庫 reusable workflow 的執行環境屬於來源圖片庫，所以專用憑證放在
+[圖片庫 Settings → Secrets and variables → Actions](https://github.com/AKS-PPF/color-ppf-car-images/settings/secrets/actions)，
+不用複製任何本機登入憑證。
+
+| 類型 | 名稱 | 設定 |
+| --- | --- | --- |
+| Repository secret | `WEBSITE_STAGING_TOKEN` | Fine-grained GitHub PAT，只選 `AKS-PPF/aks-official-website`；Contents 與 Pull requests 為 write、Actions 為 read。 |
+| Repository secret | `CLOUDFLARE_API_TOKEN` | Cloudflare custom API token，Account → Cloudflare Pages → Edit，限定測試站所在帳號。 |
+| Repository variable | `CLOUDFLARE_ACCOUNT_ID` | 測試站所在的 Cloudflare Account ID，已由維護者設定。 |
+
+權杖只能直接存入 Secrets，不寫在 repository、聊天或建置產物中。若設定到期日，須在到期前於同名 Secret 更新。
+GitHub PAT 的授權範圍是指定 repository；Cloudflare Pages Edit 的授權範圍是指定帳號。
+實際更新與發布目的地另外由程式固定限制，不由事件 payload 或照片檔名指定。
+
+官方設定說明：[GitHub PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)、
+[Cloudflare Pages CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)。
+
+## 失敗與重跑
+
+圖片映射不明、來源缺檔、授權失效、CI 失敗或 staging 在處理期間前進時，流程停止，
+不跳過檢查、不覆寫正式分支。修正問題後，到
+[圖片庫 Actions](https://github.com/AKS-PPF/color-ppf-car-images/actions/workflows/notify-website-staging.yml)
+選 `Run workflow`，分支維持 `main`。新一輪從最新 staging 重新同步，保持批次可重跑。
+
+正式官網發布仍須使用者另行核准。

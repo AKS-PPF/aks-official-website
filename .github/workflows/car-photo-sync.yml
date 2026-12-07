@@ -1,10 +1,19 @@
-name: Prepare staging car-photo sync
+name: Sync car photos to website staging
 
-# Can be called explicitly at @staging from the photo library without adding a
-# dispatch/scheduled workflow to the website's production default branch.
 on:
   workflow_call:
+    inputs:
+      cloudflare-account-id:
+        description: Cloudflare account containing aks-official-staging
+        required: true
+        type: string
+    secrets:
+      WEBSITE_STAGING_TOKEN:
+        required: true
+      CLOUDFLARE_API_TOKEN:
+        required: true
 
+# github.* and GITHUB_TOKEN belong to the photo-library caller, not this repo.
 permissions:
   contents: read
 
@@ -13,13 +22,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare:
+  sync:
+    if: >-
+      github.repository == 'AKS-PPF/color-ppf-car-images' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           repository: AKS-PPF/aks-official-website
           ref: staging
+          fetch-depth: 0
+          token: ${{ secrets.WEBSITE_STAGING_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -29,27 +46,11 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
       - run: npm ci --ignore-scripts
-      # Resolve current source main once, so queued pushes coalesce into one
-      # current snapshot instead of applying an older event over newer photos.
-      - name: Synchronize public photo data
-        run: node scripts/car-thumbnails.mjs
+      - name: Synchronize, merge verified photo PR, and publish staging
+        run: node scripts/automate-car-photo-sync.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Build using the resulting snapshot
-        run: npm run build:staging
-      - name: Existing staging safety verification
-        run: node scripts/verify-staging.mjs
-      - name: Prepare a patch for the normal staging PR flow
-        shell: bash
-        run: |
-          git add --intent-to-add -- _colors _data/car_thumbnails.json docs/car-thumbnail-sources.json docs/car-photo-snapshot.json assets/car-thumbnails
-          git diff --binary -- _colors _data/car_thumbnails.json docs/car-thumbnail-sources.json docs/car-photo-snapshot.json assets/car-thumbnails > "$RUNNER_TEMP/car-photo-sync.patch"
-          cp docs/car-thumbnail-sources.json "$RUNNER_TEMP/car-photo-sync-sources.json"
-          printf '%s\n' 'Photo data prepared and staging build completed. Download car-photo-sync.patch, apply on a branch from latest staging, and use the existing PR/CI/merge/deploy flow. This workflow does not write branches or deploy.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: car-photo-sync-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/car-photo-sync.patch
-            ${{ runner.temp }}/car-photo-sync-sources.json
-          retention-days: 14
+          WEBSITE_STAGING_TOKEN: ${{ secrets.WEBSITE_STAGING_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+          WRANGLER_SEND_METRICS: 'false'
