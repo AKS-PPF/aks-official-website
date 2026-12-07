@@ -1,7 +1,6 @@
-# Installation location (not installed in this change):
-# AKS-PPF/color-ppf-car-images/.github/workflows/notify-website-staging.yml
-# Installing it changes that repository's main branch and needs separate approval.
-name: Prepare website staging photo update
+# Installed in AKS-PPF/color-ppf-car-images as:
+# .github/workflows/notify-website-staging.yml
+name: Sync photos to website staging
 on:
   push:
     branches: [main]
@@ -14,8 +13,16 @@ on:
       - '**.JPEG'
       - '**.PNG'
       - '**.WEBP'
+      - '.github/workflows/notify-website-staging.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  prepare:
+  sync:
+    if: github.repository == 'AKS-PPF/color-ppf-car-images' && github.ref == 'refs/heads/main'
     uses: AKS-PPF/aks-official-website/.github/workflows/car-photo-sync.yml@staging
+    with:
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    secrets:
+      WEBSITE_STAGING_TOKEN: ${{ secrets.WEBSITE_STAGING_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
