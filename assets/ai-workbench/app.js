@@ -1363,7 +1363,6 @@ try {
   $('generation-notice').textContent = real ? '' : ui.text('ui222');
   if ($('brand-logo')) $('brand-logo').src = ui.navigation.logo;
   $('processing-title').textContent = real ? ui.text('ui223') : ui.text('ui224');
-  $('processing-description').textContent = real ? ui.text('ui225') : ui.text('ui226');
   selected = config.colors.find(color => color.id === config.selectedColorId) || config.colors[0];
   $('color-title').textContent = adapter.cloud && !real ? ui.text('ui227') : ui.text('ui228');
   $('color-guidance').textContent = config.mode === 'mock' && adapter.cloud ? ui.text('ui229') : ui.text('ui230');
