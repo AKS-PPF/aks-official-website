@@ -1,0 +1,48 @@
+{%- assign english_schema_type = 'WebPage' -%}
+{%- if normalized_path == '/en/colors/' -%}
+  {%- assign english_schema_type = 'CollectionPage' -%}
+{%- elsif metadata_color or normalized_path == '/en/products/color-ppf/' -%}
+  {%- assign english_schema_type = 'Product' -%}
+{%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ '/en/#website' | absolute_url | jsonify }},
+      "url": {{ '/en/' | absolute_url | jsonify }},
+      "name": "AKS PPF",
+      "inLanguage": "en",
+      "publisher": { "@id": {{ '/#organization' | absolute_url | jsonify }} }
+    },
+    {
+      "@type": "Organization",
+      "@id": {{ '/#organization' | absolute_url | jsonify }},
+      "name": "AKS PPF",
+      "url": {{ '/en/' | absolute_url | jsonify }},
+      "logo": "https://aks-ppf.github.io/images/ui/logo.png",
+      "description": {{ locale.description | jsonify }}
+    },
+    {
+      "@type": {{ english_schema_type | jsonify }},
+      "@id": {{ page.url | append: '#page' | absolute_url | jsonify }},
+      "url": {{ page.url | absolute_url | jsonify }},
+      "name": {{ page.title | jsonify }},
+      "description": {{ page.description | jsonify }},
+      "image": {{ share_image | absolute_url | jsonify }}
+      {% if english_schema_type == 'Product' %},
+      "brand": { "@id": {{ '/#organization' | absolute_url | jsonify }} }
+      {% if metadata_color %},
+      "sku": {{ metadata_color.code | jsonify }},
+      "color": {{ metadata_color.title_en | jsonify }},
+      "material": {{ metadata_color.material | jsonify }}
+      {% endif %}
+      {% else %},
+      "inLanguage": "en",
+      "isPartOf": { "@id": {{ '/en/#website' | absolute_url | jsonify }} }
+      {% endif %}
+    }
+  ]
+}
+</script>

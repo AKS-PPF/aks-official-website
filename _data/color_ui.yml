@@ -1,0 +1,42 @@
+zh:
+  hero_line: 為愛車找到真正適合的顏色。
+  search: 輸入色號或中英文關鍵字...
+  all_series: 全系列 Series
+  reset: 重置
+  filters: 過濾條件
+  show_all: 全部顯示
+  showing: 顯示
+  colors: 款顏色
+  empty: 沒有找到符合條件的顏色
+  more: 載入更多顏色
+  no_swatch: 色卡圖片尚未提供
+  vehicle_photo: 實車展示
+  previous: 上一張圖片
+  next: 下一張圖片
+  choose_image: 選擇圖片
+  gallery: 圖片輪播
+  swatch: 實體膜料展示
+  code: 色號
+  close: 關閉圖片
+  back: 返回線上色卡
+en:
+  hero_line: Find the right look for your vehicle.
+  search: Search name or color code...
+  all_series: All Series
+  reset: Reset filters
+  filters: Filters
+  show_all: All colors
+  showing: Showing
+  colors: colors
+  empty: No colors match your search.
+  more: Load more colors
+  no_swatch: Swatch image unavailable
+  vehicle_photo: Installed on a vehicle
+  previous: Previous image
+  next: Next image
+  choose_image: Choose image
+  gallery: Image gallery
+  swatch: Color PPF swatch
+  code: Color code
+  close: Close image
+  back: Back to Colors

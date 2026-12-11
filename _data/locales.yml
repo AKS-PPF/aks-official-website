@@ -1,0 +1,21 @@
+en:
+  brand: AKS PPF
+  description: Color and protection, together. Explore AKS Color Paint Protection Film, its finishes, and real installation photos.
+  home: /en/
+  open_menu: Open menu
+  close_menu: Close menu
+  navigation: Main navigation
+  nav:
+    - label: Home
+      url: /en/
+    - label: Color PPF
+      url: /en/products/color-ppf/
+    - label: Explore Colors
+      url: /en/colors/
+zh-TW:
+  brand: AKS PPF 艾鎧斯車漆保護膜
+  description: AKS PPF 頂級車漆保護膜，提供改色犀牛皮、亮面、消光及天窗隔熱膜等全方位防護解決方案。
+  home: /
+  open_menu: 開啟選單
+  close_menu: 關閉選單
+  navigation: 主要導覽

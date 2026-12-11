@@ -1,10 +1,30 @@
+{%- assign page_language = page.lang | default: 'zh-TW' -%}
+{%- assign locale = site.data.locales[page_language] | default: site.data.locales['zh-TW'] -%}
+{%- assign translation_pair = nil -%}
+{%- assign normalized_path = page.url | replace: 'index.html', '' -%}
+{%- for pair in site.data.translations -%}
+  {%- if pair.en == normalized_path or pair.zh == normalized_path -%}
+    {%- assign translation_pair = pair -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign metadata_color = nil -%}
+{%- if page.color_code -%}
+  {%- assign metadata_color = site.colors | where: 'code', page.color_code | first -%}
+{%- endif -%}
+{%- assign share_image = page.image_car | default: metadata_color.image_car | default: page.image | default: metadata_color.image | default: '/assets/images/og-image.png' -%}
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="{{ page_language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title | default: "AKS PPF 艾鎧斯車漆保護膜" }}</title>
+    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ locale.brand | escape }}</title>
+    <meta name="description" content="{{ page.description | default: locale.description | escape }}">
     <link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+    {% if translation_pair %}
+    <link rel="alternate" hreflang="zh-TW" href="{{ translation_pair.zh | absolute_url }}">
+    <link rel="alternate" hreflang="en" href="{{ translation_pair.en | absolute_url }}">
+    {% endif %}
     {% if site.staging %}
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
@@ -19,26 +39,24 @@
   gtag('config', 'AW-18154611277');
 </script>
     {% endif %}
-    <meta property="og:title" content="{% if page.title %}{{ page.title }} | {% endif %}{{ site.title | default: 'AKS PPF' }}">
-    <meta property="og:description" content="{{ page.description | default: 'AKS PPF 艾鎧斯車漆保護膜，專注研發適合台灣氣候的亮面、消光、改色犀牛皮及天窗隔熱膜等全方位愛車防護解決方案。' }}">
-    
-    {% if page.image_car and page.image_car != "" %}
-    <meta property="og:image" content="{{ page.image_car | absolute_url }}">
-    {% elsif page.image %}
-    <meta property="og:image" content="{{ page.image | absolute_url }}">
-    {% else %}
-    <meta property="og:image" content="{{ '/assets/images/og-image.png' | absolute_url }}">
-    {% endif %}
-    
+    <meta property="og:title" content="{% if page.title %}{{ page.title | escape }} | {% endif %}{{ locale.brand | escape }}">
+    <meta property="og:description" content="{{ page.description | default: locale.description | escape }}">
+    <meta property="og:image" content="{{ share_image | absolute_url }}">
     <meta property="og:url" content="{{ page.url | absolute_url }}">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="{% if page_language == 'en' %}en_US{% else %}zh_TW{% endif %}">
+    {% if translation_pair %}<meta property="og:locale:alternate" content="{% if page_language == 'en' %}zh_TW{% else %}en_US{% endif %}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page.title | default: locale.brand | escape }}">
+    <meta name="twitter:description" content="{{ page.description | default: locale.description | escape }}">
+    <meta name="twitter:image" content="{{ share_image | absolute_url }}">
 
     <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/apple-touch-icon.png' | relative_url }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/favicon-32x32.png' | relative_url }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/favicon-16x16.png' | relative_url }}">
     <link rel="manifest" href="{{ '/assets/site.webmanifest' | relative_url }}">
 
-    <link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">
+    {% unless page_language == 'en' %}<link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">{% endunless %}
 
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Match production's effective reset. Its old pre-CDN config never disabled Preflight. -->
@@ -61,6 +79,15 @@
         }
         .aks-font-youshe { font-family: 'YouSheBiaoTiHei', 'Montserrat', sans-serif !important; }
         .aks-font-clean { font-family: 'Montserrat', sans-serif; }
+
+        html[lang="en"] body, html[lang="en"] .aks-font-youshe { font-family: 'Montserrat', Arial, sans-serif !important; }
+        html[lang="en"] .aks-font-youshe { font-weight: 800; }
+        html[lang="en"] .aks-nav { gap: clamp(18px, 2.2vw, 35px); }
+        html[lang="en"] .aks-nav-link { letter-spacing: .3px; font-size: 15px; }
+        .aks-language-link { font-size: 13px; letter-spacing: .5px; }
+        .aks-footer-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 24px; margin: 0 20px 22px; color: #b8b8b8; font-size: 12px; letter-spacing: .4px; }
+        .aks-footer-nav a:hover { color: #fff; }
+        @media (prefers-reduced-motion: reduce) { .io-reveal { opacity: 1 !important; transform: none !important; transition: none !important; filter: none !important; } }
 
         /* 3. 智慧下推空間 (完美解決覆蓋問題！) */
         body.has-solid-header main { padding-top: 85px; }
@@ -123,24 +150,27 @@
         .io-reveal.is-in { opacity: 1; transform: translateY(0); }
     </style>
 
-    {% include schema.html %}
+    {% if page_language == 'en' %}{% include schema-en.html %}{% else %}{% include schema.html %}{% endif %}
 </head>
 
 <body class="flex flex-col min-h-screen layout-{{ page.layout | default: 'default' }}">
     
     <header class="aks-header aks-font-clean">
-        <button class="aks-mobile-toggle">
+        <button class="aks-mobile-toggle" aria-label="{{ locale.open_menu }}" aria-controls="aks-mobile-menu" aria-expanded="false">
             <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
 
         <div class="aks-logo">
-            <a href="{{ '/' | relative_url }}">
+            <a href="{{ locale.home | relative_url }}">
                 <img src="https://aks-ppf.github.io/images/ui/logo.png" alt="AKS PPF" class="aks-logo-desktop">
                 <img src="https://aks-ppf.github.io/images/ui/logo-m.png" alt="AKS PPF" class="aks-logo-mobile">
             </a>
         </div>
         
-        <nav class="aks-nav">
+        <nav class="aks-nav" aria-label="{{ locale.navigation }}">
+            {% if page_language == 'en' %}
+            {% for item in locale.nav %}<li class="aks-nav-item"><a href="{{ item.url | relative_url }}" class="aks-nav-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}
+            {% else %}
             <li class="aks-nav-item aks-has-dropdown"><a href="{{ '/pages/products/' | relative_url }}" class="aks-nav-link">產品</a>
                 <div class="aks-dropdown-menu">
                     <a href="{{ '/pages/products/tpu-gl75/' | relative_url }}" class="aks-dropdown-item">亮面TPU GL-75</a>
@@ -158,7 +188,7 @@
             </li>
             <li class="aks-nav-item"><a href="{{ '/pages/color-chart/' | relative_url }}" class="aks-nav-link">線上色卡</a></li>
             
-            <li class="aks-nav-item"><a href="{{ '/pages/ai-preview/' | relative_url }}" class="aks-nav-link">AI 實車換色</a></li>
+            {% unless site.english_preview %}<li class="aks-nav-item"><a href="{{ '/pages/ai-preview/' | relative_url }}" class="aks-nav-link">AI 實車換色</a></li>{% endunless %}
 
             <li class="aks-nav-item aks-has-dropdown"><a href="{{ '/pages/dealers/' | relative_url }}" class="aks-nav-link">配合店家</a>
                 <div class="aks-dropdown-menu">
@@ -180,14 +210,21 @@
             </li>
             <li class="aks-nav-item"><a href="{{ '/pages/about/' | relative_url }}" class="aks-nav-link">關於我們</a></li>
             <li class="aks-nav-item"><a href="https://lin.ee/OYaZjKO" target="_blank" class="aks-contact-btn">聯絡我們</a></li>
+            {% endif %}
+            {% if translation_pair %}<li class="aks-nav-item">{% include language-link.html class="aks-nav-link aks-language-link" %}</li>{% endif %}
         </nav>
     </header>
 
-    <div class="aks-mobile-menu aks-font-clean">
-        <button class="aks-mobile-close">
+    <div class="aks-mobile-menu aks-font-clean" id="aks-mobile-menu">
+        <button class="aks-mobile-close" aria-label="{{ locale.close_menu }}">
             <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
+        {% if page_language == 'en' %}
+        {% for item in locale.nav %}
+        <div class="aks-mobile-item"><a href="{{ item.url | relative_url }}" class="aks-mobile-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a></div>
+        {% endfor %}
+        {% else %}
         <div class="aks-mobile-item aks-has-sub">
             <button class="aks-mobile-link">產品 
                 <svg class="aks-chevron w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -220,9 +257,9 @@
             <a href="{{ '/pages/color-chart/' | relative_url }}" class="aks-mobile-link">線上色卡</a>
         </div>
 
-        <div class="aks-mobile-item">
+        {% unless site.english_preview %}<div class="aks-mobile-item">
             <a href="{{ '/pages/ai-preview/' | relative_url }}" class="aks-mobile-link">AI 實車換色</a>
-        </div>
+        </div>{% endunless %}
 
         <div class="aks-mobile-item aks-has-sub">
             <button class="aks-mobile-link">配合店家 
@@ -262,6 +299,8 @@
         <div class="mt-10 mb-8 flex justify-center">
             <a href="https://lin.ee/OYaZjKO" target="_blank" class="aks-contact-btn w-full text-center py-4">聯絡我們</a>
         </div>
+        {% endif %}
+        {% if translation_pair %}<div class="aks-mobile-item">{% include language-link.html class="aks-mobile-link" %}</div>{% endif %}
     </div>
 
     <main class="flex-grow w-full overflow-x-hidden">
@@ -289,7 +328,7 @@
                 
                 // 基礎佈局判斷：是否為需要透明懸浮的滿版頁面
                 const isHeroLayout = document.body.classList.contains('layout-page-hero') || document.body.classList.contains('layout-home');
-                const isRoot = path === '/' || path.endsWith('aks-official-website/') || path.endsWith('index.html');
+                const isRoot = path === '/en/' || path === '/' || path.endsWith('aks-official-website/') || path.endsWith('index.html');
                 
                 // 💡 【特例白名單設定區】💡
                 // 若未來有新增頁面需要「電腦懸浮、手機下推」，可在此新增條件
@@ -345,10 +384,12 @@
             if(mobileToggle && mobileMenu && mobileClose) {
                 mobileToggle.addEventListener('click', () => {
                     mobileMenu.classList.add('is-open');
+                    mobileToggle.setAttribute('aria-expanded', 'true');
                     document.body.style.overflow = 'hidden'; 
                 });
                 mobileClose.addEventListener('click', () => {
                     mobileMenu.classList.remove('is-open');
+                    mobileToggle.setAttribute('aria-expanded', 'false');
                     document.body.style.overflow = '';
                 });
             }

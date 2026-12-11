@@ -1,7 +1,7 @@
 name: Staging site
 on:
   push:
-    branches: [staging]
+    branches: [staging, en-preview]
   pull_request:
     branches: [staging, main]
 permissions:
@@ -26,6 +26,7 @@ jobs:
       - run: npm run build:staging
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+          CF_PAGES_BRANCH: ${{ github.head_ref || github.ref_name }}
       - run: node scripts/verify-staging.mjs
       - uses: actions/upload-artifact@v4
         with:

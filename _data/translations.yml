@@ -1,0 +1,9 @@
+# Only list real translation pairs. English-only regional pages can omit a pair.
+- zh: /
+  en: /en/
+- zh: /pages/products/color-ppf/
+  en: /en/products/color-ppf/
+- zh: /pages/color-chart/
+  en: /en/colors/
+- zh: /pages/color-chart/GTPU-0005/
+  en: /en/colors/GTPU-0005/
