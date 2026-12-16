@@ -1,7 +1,6 @@
 /* English copy adapts the existing AKS homepage and Color PPF compositions. */
 .en-home, .en-product { font-family: 'Montserrat', Arial, sans-serif; }
 .en-home h1, .en-home h2, .en-home h3 { text-wrap: balance; }
-.en-home h1 { font-weight: 900; font-style: italic; letter-spacing: -.045em; }
 .en-home .en-home-hero { min-height: 720px; height: 100svh; }
 .en-home #hero-main-title { letter-spacing: -.025em !important; line-height: 1.2; font-size: clamp(28px, 4vw, 58px); margin-top: 32px; margin-bottom: 48px; }
 .en-home #btn-color-hover { order: -1; }
@@ -24,7 +23,7 @@
 .aks-color-ppf-wrapper.en-product .hero { border-radius: 0; min-height: 100svh; display: flex; align-items: center; }
 .aks-color-ppf-wrapper.en-product .hero__inner { padding-top: 130px; padding-bottom: 70px; }
 .en-product-kicker { font-size: 12px; letter-spacing: .16em; text-align: center; font-weight: 600; color: #d4d4d4; }
-.en-product-title { font-size: clamp(42px, 7vw, 92px); font-weight: 800; letter-spacing: -.04em; line-height: 1.12; text-align: center; margin: 22px 0; }
+.en-product-title { font-size: clamp(26px, 8vw, 68px); letter-spacing: .04em; line-height: 1.15; text-align: center; margin: 22px 0; }
 .en-product-intro { max-width: 660px; text-align: center; font-size: clamp(16px, 1.8vw, 21px); line-height: 1.7; margin: 0 auto; color: #d4d4d4; }
 .en-product-action { display: flex; justify-content: center; margin: 28px 0 36px; }
 .aks-color-ppf-wrapper.en-product .btn--red { gap: 18px; font-size: 14px; letter-spacing: .015em; }

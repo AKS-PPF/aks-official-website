@@ -1,9 +1,19 @@
 # Only list real translation pairs. English-only regional pages can omit a pair.
 - zh: /
   en: /en/
+- zh: /pages/products/
+  en: /en/products/
 - zh: /pages/products/color-ppf/
   en: /en/products/color-ppf/
+- zh: /pages/products/tpu-gl75/
+  en: /en/products/tpu-gl75/
+- zh: /pages/products/tpu-gl75pro/
+  en: /en/products/tpu-gl75pro/
+- zh: /pages/products/tpu-ma75/
+  en: /en/products/tpu-ma75/
+- zh: /pages/products/tpu-sr75/
+  en: /en/products/tpu-sr75/
 - zh: /pages/color-chart/
   en: /en/colors/
-- zh: /pages/color-chart/GTPU-0005/
-  en: /en/colors/GTPU-0005/
+- zh: /pages/about/
+  en: /en/about/

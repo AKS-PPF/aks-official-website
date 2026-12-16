@@ -1,0 +1,8 @@
+<div class="film-section-heading">
+  <div class="film-marquee" aria-hidden="true">
+    <div class="aks-brand-type film-strip{% if include.direction == 'right' %} reverse{% endif %}">
+      {% for copy in (1..2) %}<span>{% for n in (1..6) %}{{ page.model }} {% endfor %}</span>{% endfor %}
+    </div>
+  </div>
+  <h2>{{ include.title }}</h2>
+</div>

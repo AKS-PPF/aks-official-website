@@ -1,7 +1,7 @@
 {%- assign english_schema_type = 'WebPage' -%}
-{%- if normalized_path == '/en/colors/' -%}
+{%- if normalized_path == '/en/colors/' or normalized_path == '/en/products/' -%}
   {%- assign english_schema_type = 'CollectionPage' -%}
-{%- elsif metadata_color or normalized_path == '/en/products/color-ppf/' -%}
+{%- elsif metadata_color or page.layout == 'en-film' or normalized_path == '/en/products/color-ppf/' -%}
   {%- assign english_schema_type = 'Product' -%}
 {%- endif -%}
 <script type="application/ld+json">
@@ -37,6 +37,8 @@
       "sku": {{ metadata_color.code | jsonify }},
       "color": {{ metadata_color.title_en | jsonify }},
       "material": {{ metadata_color.material | jsonify }}
+      {% elsif page.model %},
+      "model": {{ page.model | jsonify }}
       {% endif %}
       {% else %},
       "inLanguage": "en",

@@ -1,0 +1,89 @@
+---
+layout: page-flush
+lang: en
+permalink: /en/about/
+title: About AKS
+description: "Discover why we started AKS and how we develop paint protection films that combine the depth of a painted finish with protection for everyday driving."
+image: "https://aks-ppf.github.io/images/ui/products/GL-75-Supra-2.jpg"
+---
+
+<link rel="stylesheet" href="{{ '/assets/en/about.css' | relative_url }}">
+
+<div class="aks-about">
+  <header class="about-hero">
+    <div class="about-backdrop" aria-hidden="true"><div class="about-photo"></div></div>
+    <div class="about-intro">
+      <p>We are <span class="aks-brand-type">AKS PPF</span></p>
+      <h1>An obsession with<br>the details.</h1>
+    </div>
+    <div class="about-scroll" aria-hidden="true">Scroll<span></span></div>
+  </header>
+
+  <section class="about-story io-reveal">
+    <img src="https://aks-ppf.github.io/images/ui/products/GL-75-Supra-2.jpg"
+         alt="Toyota Supra with AKS GL-75 gloss paint protection film" loading="lazy" decoding="async">
+    <div>
+      <h2>It started with the way light hits paint.</h2>
+      <p>Look down the side of a freshly painted car. A line of light follows the curve of the fender. As you move, the color changes with the angle. That’s the effect we wanted to capture in a film.</p>
+      <p>We started AKS because we loved the freedom to change a car’s color, but some wraps had a plastic sheen. We wanted the depth and clarity of paint. We cared about what would happen years later, too. Would the film turn yellow? Would the adhesive leave residue when the film came off?</p>
+      <p>We develop our <a href="{{ '/en/products/' | relative_url }}">paint protection films</a> with Taiwan’s heat and humidity in mind. With <a href="{{ '/en/products/color-ppf/' | relative_url }}">AKS Color PPF</a>, the same film that gives a car its new color also protects the original paint underneath.</p>
+    </div>
+  </section>
+
+  <section class="about-values io-reveal" aria-label="What goes into AKS Color PPF">
+    <div>
+      <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+      <h2>Flexible film</h2>
+      <p>We use thermoplastic polyurethane (TPU) for its flexibility and weather resistance. It lets the film follow tight curves and the contours of each panel.</p>
+    </div>
+    <div>
+      <i class="fa-solid fa-paint-roller" aria-hidden="true"></i>
+      <h2>Depth of color</h2>
+      <p>Our gloss finishes aim for the clear reflections and rich color of a fresh paint job. Look closely where the light falls across a hood or door.</p>
+    </div>
+    <div>
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      <h2>Everyday protection</h2>
+      <p>AKS Color PPF uses a dry-apply adhesive. Once installed, the film helps shield the paint from light scratches, stains, and the elements.</p>
+    </div>
+  </section>
+
+  <div class="about-outro io-reveal">
+    <h2>See how the colors look on real cars.</h2>
+    <a href="{{ '/en/colors/' | relative_url }}"><i class="fa-solid fa-swatchbook" aria-hidden="true"></i>Explore Colors</a>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const hero = document.querySelector('.aks-about .about-hero');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const backdrop = hero.querySelector('.about-backdrop');
+    const intro = hero.querySelector('.about-intro');
+    const indicator = hero.querySelector('.about-scroll');
+    let pending = false;
+
+    function paint() {
+      pending = false;
+      const distance = Math.max(0, -hero.getBoundingClientRect().top);
+      const height = hero.offsetHeight;
+      if (distance > height || reducedMotion.matches) return;
+      backdrop.style.transform = 'translateY(' + distance * .3 + 'px)';
+      intro.style.transform = 'translateY(' + distance * -.4 + 'px)';
+      intro.style.opacity = Math.max(0, 1 - distance / (height * .45));
+      indicator.style.translate = '0 ' + distance * .5 + 'px';
+      indicator.style.opacity = Math.max(0, .8 - distance / (height * .375));
+    }
+
+    function update() {
+      if (pending || reducedMotion.matches) return;
+      pending = true;
+      requestAnimationFrame(paint);
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    reducedMotion.addEventListener('change', update);
+    update();
+  })();
+</script>

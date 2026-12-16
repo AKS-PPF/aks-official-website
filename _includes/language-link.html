@@ -1,7 +1,7 @@
-{%- if translation_pair -%}
+{%- if english_path and chinese_path -%}
   {%- if page_language == 'en' -%}
-    <a href="{{ translation_pair.zh | relative_url }}" hreflang="zh-TW" lang="zh-TW" class="{{ include.class }}">繁體中文</a>
+    <a href="{{ chinese_path | relative_url }}" hreflang="zh-TW" lang="zh-TW" class="{{ include.class }}">繁體中文</a>
   {%- else -%}
-    <a href="{{ translation_pair.en | relative_url }}" hreflang="en" lang="en" class="{{ include.class }}">English</a>
+    <a href="{{ english_path | relative_url }}" hreflang="en" lang="en" class="{{ include.class }}">English</a>
   {%- endif -%}
 {%- endif -%}

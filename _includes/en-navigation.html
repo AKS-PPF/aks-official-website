@@ -1,0 +1,33 @@
+{% for item in locale.nav %}
+  {% if include.mobile %}
+    <div class="aks-mobile-item{% if item.children %} aks-has-sub{% endif %}">
+      {% if item.children %}
+        <button class="aks-mobile-link" type="button" aria-expanded="false" aria-controls="en-products-menu">
+          {{ item.label }}
+          <svg class="aks-chevron w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="en-products-menu" class="aks-mobile-sub">
+          <div class="aks-mobile-sub-inner">
+            <a href="{{ item.url | relative_url }}" class="aks-mobile-sub-link text-white font-bold pb-2 border-b border-white/10">{{ item.overview }} →</a>
+            {% for child in item.children %}
+              <a href="{{ child.url | relative_url }}" class="aks-mobile-sub-link"{% if child.url == normalized_path %} aria-current="page"{% endif %}>{{ child.label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <a href="{{ item.url | relative_url }}" class="aks-mobile-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <li class="aks-nav-item{% if item.children %} aks-has-dropdown{% endif %}">
+      <a href="{{ item.url | relative_url }}" class="aks-nav-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% if item.children %}
+        <div class="aks-dropdown-menu">
+          {% for child in item.children %}
+            <a href="{{ child.url | relative_url }}" class="aks-dropdown-item"{% if child.url == normalized_path %} aria-current="page"{% endif %}>{{ child.label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </li>
+  {% endif %}
+{% endfor %}

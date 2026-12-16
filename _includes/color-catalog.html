@@ -568,7 +568,7 @@
     .aks-load-more-btn { padding: 12px 32px; font-size: 14px; }
   }
   .aks-detail-language { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #aaa; }
-  .aks-colorchart-en .hero-brand-title { font-family: 'Montserrat', sans-serif; font-weight: 700; }
+  .aks-missing-swatch { display: grid; place-items: center; padding: 16px; color: #aaa; font-size: 13px; text-align: center; }
   .aks-colorchart-en .aks-card-name { line-height: 1.45; overflow-wrap: anywhere; }
   .aks-colorchart-en .aks-card-info { min-width: 0; }
   @media (max-width: 768px) {
@@ -582,7 +582,7 @@
   <section class="sec sec--colors" id="colors">
     <div class="colors__bg" aria-hidden="true" style="background-image:url('https://cdn.cybassets.com/s/files/26096/ckeditor/pictures/content_3c81facc-759c-4182-9bc2-085602807f59.png');"></div>
     <div class="colors__inner">
-      <div class="hero-brand-title io-reveal" data-delay="0">AKS COLOR PPF</div>
+      <div class="hero-brand-title io-reveal{% if page.lang == 'en' %} aks-brand-type{% endif %}" data-delay="0">AKS COLOR PPF</div>
       <h1 class="h2 h2--xl h2--center font-heading io-reveal" data-delay="1">
         {% if page.lang == 'en' %}Find your <span class="red">color.</span>{% else %}<span class="red">400</span>色在家就能選{% endif %}
       </h1>
@@ -645,16 +645,9 @@
 
       {% assign display_name = color.title_zh | default: color.code %}
       {% assign detail_url = color.url %}
-      {% assign translated_detail = false %}
       {% if page.lang == 'en' %}
         {% assign display_name = color.title_en | default: color.code %}
-        {% for translation in site.data.translations %}
-          {% if translation.zh == color.url and translation.en %}
-            {% assign detail_url = translation.en %}
-            {% assign translated_detail = true %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
+        {% assign detail_url = color.english_url | default: color.url %}
       {% endif %}
       <a href="{{ detail_url | relative_url }}" class="aks-card color-item" data-search="{{ color.title_zh | downcase | escape }} {{ color.title_en | downcase | escape }} {{ color.code | downcase | escape }}" data-series="{{ color.series | downcase }}">
         <div class="aks-thumb-wrapper">
@@ -664,7 +657,7 @@
             {% assign smallest = thumbnail.images | first %}
             <img data-src="{{ smallest.path | relative_url }}" data-srcset="{% for image in thumbnail.images %}{{ image.path | relative_url }} {{ image.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}" sizes="(max-width: 768px) calc((100vw - 60px) / 2), (max-width: 951px) calc((100vw - 80px) / 2), (max-width: 1263px) calc((100vw - 112px) / 3), 294px" width="{{ smallest.width }}" height="{{ smallest.height }}" loading="lazy" decoding="async" class="aks-img-slide" alt="{{ display_name | escape }}">
             {% else %}
-            <div class="aks-img-slide" role="img" aria-label="{{ display_name | escape }}: {{ color_ui.no_swatch }}"></div>
+            <div class="aks-img-slide aks-missing-swatch" role="img" aria-label="{{ display_name | escape }}: {{ color_ui.no_swatch }}">{{ color_ui.no_swatch }}</div>
             {% endif %}
             {% if has_hover %}
             {% if car_thumbnail %}
@@ -687,7 +680,7 @@
         <div class="aks-card-info">
           <h3 class="aks-card-name">{{ display_name | escape }}</h3>
           <p class="aks-card-code"><span>{{ color.code }}</span></p>
-          {% if page.lang == 'en' and translated_detail == false %}<p class="aks-detail-language" lang="en">Details in Traditional Chinese</p>{% endif %}
+          {% if page.lang == 'en' and color.english_url == nil %}<p class="aks-detail-language" lang="en">Details in Traditional Chinese</p>{% endif %}
         </div>
       </a>
       {% endif %}

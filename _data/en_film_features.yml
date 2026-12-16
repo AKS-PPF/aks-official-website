@@ -1,0 +1,65 @@
+# Shared descriptions for the film models listed in pages/products/.
+clear_gloss:
+  icon: wand-magic-sparkles
+  title: Clear, high-gloss finish
+  text: The clear Covestro TPU base brings out the depth of your paint and helps soften the appearance of minor imperfections.
+stretch_gloss:
+  icon: wand-magic-sparkles
+  title: Lasting gloss
+  text: A clear film made with Lubrizol TPU adds a high-gloss finish while keeping the original paint color in view.
+matte:
+  icon: wand-magic-sparkles
+  title: A soft matte finish
+  text: Made with Lubrizol TPU, MA-75 gives paint a smooth, satin look that softens reflections and helps disguise small surface imperfections.
+repel:
+  icon: cloud-showers-heavy
+  title: Fewer water spots
+  text: The water-repellent topcoat helps droplets roll off, reducing water spots. It also helps protect paint from stains left by bird droppings and fallen fruit.
+repel_pro:
+  icon: cloud-showers-heavy
+  title: Water and stain resistance
+  text: The hydrophobic coating makes the film easier to wash and helps shield the paint from bird droppings, fallen fruit, and acid rain.
+stretch:
+  icon: arrows-left-right
+  title: Made for curves
+  text: A high-stretch topcoat lets the film follow tight contours, from rounded mirrors to sculpted bumpers.
+chips:
+  icon: shield-halved
+  title: Protection on the road
+  text: The 7.5 mil film helps protect the paint from stone chips and light scratches. If only the film is damaged, an installer can replace the affected section.
+healing:
+  icon: arrows-rotate
+  title: Self-healing topcoat
+  text: Warmth from sunlight helps fine swirl marks and light scratches fade from the surface of the film.
+yellowing:
+  icon: sun
+  title: Resistance to yellowing
+  text: The aliphatic TPU base resists yellowing over time, helping preserve the appearance of the paint underneath.
+adhesive:
+  icon: thumbs-up
+  title: A clean bond
+  text: Henkel adhesive helps keep the edges in place and minimizes residue when the film is removed.
+solar:
+  icon: sun
+  title: Less heat from above
+  text: Both SR-75 options block 99% of UV rays and 99% of infrared radiation. That helps limit solar heat entering through the roof and protects interior surfaces from UV exposure.
+glass:
+  icon: shield-halved
+  title: Exterior protection
+  text: Installed on the outside of the glass roof, the TPU film helps guard against small stones and falling debris.
+glass_coat:
+  icon: droplet
+  title: A clearer view
+  text: Water beads on the stain-resistant surface, so the glass roof is easier to clean.
+cooling:
+  icon: lightbulb
+  title: Less work for the A/C
+  text: Reducing heat gain through a large glass roof can ease the load on the air conditioner, especially in electric vehicles.
+ceramic:
+  icon: wand-magic-sparkles
+  title: Built-in heat control
+  text: The film contains nanoceramic particles throughout the TPU base, so its heat control goes deeper than the surface coating.
+glass_base:
+  icon: award
+  title: Flexible TPU base
+  text: A 7.5 mil layer made with Lubrizol TPU combines the flexibility of a protective film with solar control for glass roofs.

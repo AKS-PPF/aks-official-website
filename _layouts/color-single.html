@@ -1,8 +1,7 @@
 ---
 layout: default
 ---
-{% assign color_data = page %}
-{% if page.color_code %}{% assign color_data = site.colors | where: 'code', page.color_code | first %}{% endif %}
+{% assign color_data = page.color_data | default: page %}
 {% assign color_ui = site.data.color_ui.zh %}
 {% assign display_name = color_data.title_zh %}
 {% if page.lang == 'en' %}
@@ -424,7 +423,8 @@ layout: default
         color: #c81f2a;
         transform: scale(1.1);
     }
-    .aks-color-detail-en .aks-title-zh { letter-spacing: -.02em; line-height: 1.15; overflow-wrap: break-word; }
+    .aks-color-detail-en .aks-title-zh { letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
+    .aks-missing-swatch { display: grid; place-items: center; height: 100%; padding: 20px; color: #aaa; text-align: center; }
     .aks-color-detail-en .aks-btn-group { flex-wrap: wrap; }
     .aks-color-detail-en .aks-btn-group a { min-width: 150px; line-height: 1.5; }
     @media (max-width: 991px) {
@@ -447,9 +447,13 @@ layout: default
                 <div id="aks-gallery-slider" class="aks-gallery-slider" aria-label="{{ display_name | escape }} — {{ color_ui.gallery }}">
                     <div class="aks-slide">
                         <div class="aks-main-swatch-container">
+                            {% if page.swatch_available == false %}
+                            <div class="aks-missing-swatch" role="img" aria-label="{{ display_name | escape }}: {{ color_ui.no_swatch }}">{{ color_ui.no_swatch }}</div>
+                            {% else %}
                             <img src="{{ swatch_image }}?v={{ site.time | date: '%s' }}"
                                 class="aks-main-swatch-img" 
                                 alt="AKS {{ display_name | escape }} ({{ color_data.code }}) — {{ color_ui.swatch }}">
+                            {% endif %}
                         </div>
                     </div>
                     
@@ -504,7 +508,7 @@ layout: default
             </div>
 
             {% if page.description %}
-            <div class="aks-desc">{{ page.description }}</div>
+            <div class="aks-desc">{{ page.description | escape }}</div>
             {% endif %}
         </div>
     </div>

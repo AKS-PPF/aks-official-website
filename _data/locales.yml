@@ -8,10 +8,26 @@ en:
   nav:
     - label: Home
       url: /en/
+    - label: Products
+      url: /en/products/
+      overview: All Products
+      children:
+        - label: Color PPF
+          url: /en/products/color-ppf/
+        - label: GL-75 · Gloss PPF
+          url: /en/products/tpu-gl75/
+        - label: GL-75PRO · High-Stretch Gloss PPF
+          url: /en/products/tpu-gl75pro/
+        - label: MA-75 · Matte PPF
+          url: /en/products/tpu-ma75/
+        - label: SR-75 · Sunroof Protection Film
+          url: /en/products/tpu-sr75/
     - label: Color PPF
       url: /en/products/color-ppf/
     - label: Explore Colors
       url: /en/colors/
+    - label: About AKS
+      url: /en/about/
 zh-TW:
   brand: AKS PPF 艾鎧斯車漆保護膜
   description: AKS PPF 頂級車漆保護膜，提供改色犀牛皮、亮面、消光及天窗隔熱膜等全方位防護解決方案。

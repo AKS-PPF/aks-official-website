@@ -1,16 +1,23 @@
 {%- assign page_language = page.lang | default: 'zh-TW' -%}
 {%- assign locale = site.data.locales[page_language] | default: site.data.locales['zh-TW'] -%}
-{%- assign translation_pair = nil -%}
 {%- assign normalized_path = page.url | replace: 'index.html', '' -%}
-{%- for pair in site.data.translations -%}
-  {%- if pair.en == normalized_path or pair.zh == normalized_path -%}
-    {%- assign translation_pair = pair -%}
-    {%- break -%}
-  {%- endif -%}
-{%- endfor -%}
-{%- assign metadata_color = nil -%}
-{%- if page.color_code -%}
-  {%- assign metadata_color = site.colors | where: 'code', page.color_code | first -%}
+{%- assign metadata_color = page.color_data -%}
+{%- if metadata_color -%}
+  {%- assign english_path = normalized_path -%}
+  {%- assign chinese_path = metadata_color.url -%}
+{%- elsif page.english_url -%}
+  {%- assign english_path = page.english_url -%}
+  {%- assign chinese_path = normalized_path -%}
+{%- else -%}
+  {%- assign english_path = nil -%}
+  {%- assign chinese_path = nil -%}
+  {%- for pair in site.data.translations -%}
+    {%- if pair.en == normalized_path or pair.zh == normalized_path -%}
+      {%- assign english_path = pair.en -%}
+      {%- assign chinese_path = pair.zh -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
 {%- endif -%}
 {%- assign share_image = page.image_car | default: metadata_color.image_car | default: page.image | default: metadata_color.image | default: '/assets/images/og-image.png' -%}
 <!DOCTYPE html>
@@ -18,12 +25,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ locale.brand | escape }}</title>
+    <title>{% if page.title %}{{ page.title | escape }} | {% endif %}{{ locale.brand | escape }}</title>
     <meta name="description" content="{{ page.description | default: locale.description | escape }}">
     <link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
-    {% if translation_pair %}
-    <link rel="alternate" hreflang="zh-TW" href="{{ translation_pair.zh | absolute_url }}">
-    <link rel="alternate" hreflang="en" href="{{ translation_pair.en | absolute_url }}">
+    {% if english_path and chinese_path %}
+    <link rel="alternate" hreflang="zh-TW" href="{{ chinese_path | absolute_url }}">
+    <link rel="alternate" hreflang="en" href="{{ english_path | absolute_url }}">
     {% endif %}
     {% if site.staging %}
     <meta name="robots" content="noindex, nofollow, noarchive">
@@ -45,7 +52,7 @@
     <meta property="og:url" content="{{ page.url | absolute_url }}">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="{% if page_language == 'en' %}en_US{% else %}zh_TW{% endif %}">
-    {% if translation_pair %}<meta property="og:locale:alternate" content="{% if page_language == 'en' %}zh_TW{% else %}en_US{% endif %}">{% endif %}
+    {% if english_path and chinese_path %}<meta property="og:locale:alternate" content="{% if page_language == 'en' %}zh_TW{% else %}en_US{% endif %}">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ page.title | default: locale.brand | escape }}">
     <meta name="twitter:description" content="{{ page.description | default: locale.description | escape }}">
@@ -56,7 +63,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/favicon-16x16.png' | relative_url }}">
     <link rel="manifest" href="{{ '/assets/site.webmanifest' | relative_url }}">
 
-    {% unless page_language == 'en' %}<link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">{% endunless %}
+    {% unless page.color_code %}<link rel="preload" href="https://aks-ppf.github.io/font/YouSheBiaoTiHei-2.ttf" as="font" type="font/ttf" crossorigin="anonymous">{% endunless %}
 
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Match production's effective reset. Its old pre-CDN config never disabled Preflight. -->
@@ -80,10 +87,31 @@
         .aks-font-youshe { font-family: 'YouSheBiaoTiHei', 'Montserrat', sans-serif !important; }
         .aks-font-clean { font-family: 'Montserrat', sans-serif; }
 
-        html[lang="en"] body, html[lang="en"] .aks-font-youshe { font-family: 'Montserrat', Arial, sans-serif !important; }
-        html[lang="en"] .aks-font-youshe { font-weight: 800; }
-        html[lang="en"] .aks-nav { gap: clamp(18px, 2.2vw, 35px); }
+        html[lang="en"] body { font-family: 'Montserrat', Arial, sans-serif; }
+        html[lang="en"] .aks-brand-type {
+            font-family: 'YouSheBiaoTiHei', 'Montserrat', sans-serif;
+            font-weight: 400;
+            font-style: normal;
+            font-synthesis: none;
+        }
+        html[lang="en"] .aks-header .aks-nav { gap: clamp(16px, 2vw, 35px); }
         html[lang="en"] .aks-nav-link { letter-spacing: .3px; font-size: 15px; }
+        html[lang="en"] .aks-dropdown-item, html[lang="en"] .aks-mobile-sub-link { letter-spacing: .2px; }
+        html[lang="en"] .aks-header .aks-has-dropdown > .aks-nav-link::after {
+            content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px;
+            border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg);
+        }
+        html[lang="en"] .aks-dropdown-item[aria-current], html[lang="en"] .aks-mobile-sub-link[aria-current] { color: white; font-weight: 700; }
+        html[lang="en"] .aks-mobile-sub { visibility: hidden; transition: max-height .3s ease, visibility 0s .3s; }
+        html[lang="en"] .aks-mobile-item.is-active .aks-mobile-sub { visibility: visible; transition-delay: 0s; }
+        html[lang="en"] .aks-mobile-sub-inner { gap: 0; padding-left: 12px; }
+        html[lang="en"] .aks-mobile-sub-link { padding: 12px 0; }
+        @media (min-width: 992px) and (max-width: 1240px) {
+            .aks-header .aks-nav { gap: 16px; }
+            .aks-header .aks-nav-link { font-size: 14px; letter-spacing: .4px; }
+            .aks-header .aks-logo-desktop { height: 36px; }
+            .aks-header .aks-contact-btn { padding: 10px 15px; font-size: 14px; }
+        }
         .aks-language-link { font-size: 13px; letter-spacing: .5px; }
         .aks-footer-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 24px; margin: 0 20px 22px; color: #b8b8b8; font-size: 12px; letter-spacing: .4px; }
         .aks-footer-nav a:hover { color: #fff; }
@@ -116,7 +144,7 @@
             .aks-nav-link { color: #ffffff; text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: 1.5px; transition: color 0.3s ease; padding: 15px 0; display: block; }
             .aks-nav-link:hover { color: #d31212; }
             .aks-dropdown-menu { visibility: hidden; opacity: 0; position: absolute; top: calc(100% + 5px); left: -20px; background-color: rgba(18, 18, 18, 0.98); min-width: 160px; padding: 10px 0; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.3s ease; }
-            .aks-nav-item:hover .aks-dropdown-menu { visibility: visible; opacity: 1; top: 100%; }
+            .aks-nav-item:hover .aks-dropdown-menu, .aks-nav-item:focus-within .aks-dropdown-menu { visibility: visible; opacity: 1; top: 100%; }
             .aks-dropdown-item { display: block; color: #e0e0e0; padding: 12px 20px; font-size: 14px; letter-spacing: 1.5px; white-space: nowrap; transition: all 0.2s ease; }
             .aks-dropdown-item:hover { background-color: #d31212; color: #fff; text-decoration: none; }
             .aks-contact-btn { background-color: #d31212; color: #ffffff !important; padding: 10px 24px; border-radius: 8px; font-weight: 700; text-decoration: none; letter-spacing: 2px; transition: all 0.3s ease; display: inline-block; }
@@ -169,7 +197,7 @@
         
         <nav class="aks-nav" aria-label="{{ locale.navigation }}">
             {% if page_language == 'en' %}
-            {% for item in locale.nav %}<li class="aks-nav-item"><a href="{{ item.url | relative_url }}" class="aks-nav-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}
+            {% include en-navigation.html %}
             {% else %}
             <li class="aks-nav-item aks-has-dropdown"><a href="{{ '/pages/products/' | relative_url }}" class="aks-nav-link">產品</a>
                 <div class="aks-dropdown-menu">
@@ -211,19 +239,17 @@
             <li class="aks-nav-item"><a href="{{ '/pages/about/' | relative_url }}" class="aks-nav-link">關於我們</a></li>
             <li class="aks-nav-item"><a href="https://lin.ee/OYaZjKO" target="_blank" class="aks-contact-btn">聯絡我們</a></li>
             {% endif %}
-            {% if translation_pair %}<li class="aks-nav-item">{% include language-link.html class="aks-nav-link aks-language-link" %}</li>{% endif %}
+            {% if english_path and chinese_path %}<li class="aks-nav-item">{% include language-link.html class="aks-nav-link aks-language-link" %}</li>{% endif %}
         </nav>
     </header>
 
-    <div class="aks-mobile-menu aks-font-clean" id="aks-mobile-menu">
+    <div class="aks-mobile-menu aks-font-clean" id="aks-mobile-menu" inert>
         <button class="aks-mobile-close" aria-label="{{ locale.close_menu }}">
             <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
         {% if page_language == 'en' %}
-        {% for item in locale.nav %}
-        <div class="aks-mobile-item"><a href="{{ item.url | relative_url }}" class="aks-mobile-link"{% if item.url == normalized_path %} aria-current="page"{% endif %}>{{ item.label }}</a></div>
-        {% endfor %}
+        {% include en-navigation.html mobile="true" %}
         {% else %}
         <div class="aks-mobile-item aks-has-sub">
             <button class="aks-mobile-link">產品 
@@ -300,7 +326,7 @@
             <a href="https://lin.ee/OYaZjKO" target="_blank" class="aks-contact-btn w-full text-center py-4">聯絡我們</a>
         </div>
         {% endif %}
-        {% if translation_pair %}<div class="aks-mobile-item">{% include language-link.html class="aks-mobile-link" %}</div>{% endif %}
+        {% if english_path and chinese_path %}<div class="aks-mobile-item">{% include language-link.html class="aks-mobile-link" %}</div>{% endif %}
     </div>
 
     <main class="flex-grow w-full overflow-x-hidden">
@@ -383,14 +409,20 @@
 
             if(mobileToggle && mobileMenu && mobileClose) {
                 mobileToggle.addEventListener('click', () => {
+                    mobileMenu.removeAttribute('inert');
                     mobileMenu.classList.add('is-open');
                     mobileToggle.setAttribute('aria-expanded', 'true');
                     document.body.style.overflow = 'hidden'; 
                 });
                 mobileClose.addEventListener('click', () => {
                     mobileMenu.classList.remove('is-open');
+                    mobileMenu.setAttribute('inert', '');
                     mobileToggle.setAttribute('aria-expanded', 'false');
                     document.body.style.overflow = '';
+                    mobileToggle.focus({ preventScroll: true });
+                });
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && mobileMenu.classList.contains('is-open')) mobileClose.click();
                 });
             }
 
@@ -400,8 +432,12 @@
                 const link = item.querySelector('.aks-mobile-link');
                 link.addEventListener('click', () => {
                     const isActive = item.classList.contains('is-active');
-                    mobileItems.forEach(el => el.classList.remove('is-active'));
+                    mobileItems.forEach(el => {
+                        el.classList.remove('is-active');
+                        el.querySelector('.aks-mobile-link').setAttribute('aria-expanded', 'false');
+                    });
                     if(!isActive) item.classList.add('is-active');
+                    link.setAttribute('aria-expanded', String(!isActive));
                 });
             });
         });

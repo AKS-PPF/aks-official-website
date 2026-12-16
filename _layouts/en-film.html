@@ -1,0 +1,66 @@
+---
+layout: page-padded
+---
+{% assign asset_dir = 'https://aks-ppf.github.io/images/ui/products/' %}
+<link rel="stylesheet" href="{{ '/assets/en/products.css' | relative_url }}">
+<article class="film-detail" data-model="{{ page.model }}">
+  <header class="film-hero">
+    <div class="film-hero-image">
+      <img src="{{ page.image }}" alt="AKS {{ page.model }} {{ page.name }}" fetchpriority="high">
+    </div>
+    <div class="film-hero-info">
+      <h1>
+        <span class="film-model aks-brand-type">{{ page.model }}</span>
+        <span class="film-name">{{ page.name }}</span>
+      </h1>
+      <div class="film-tags"><span>TPU</span><span>7.5 mil</span></div>
+    </div>
+  </header>
+
+  {{ content }}
+
+  {% if page.illustrations %}
+    {% include en-film-heading.html title="Features" direction="right" %}
+  {% else %}
+    {% include en-film-heading.html title="Features" direction="left" %}
+  {% endif %}
+  <div class="film-features">
+    {% for key in page.features %}
+      {% assign feature = site.data.en_film_features[key] %}
+      <section class="film-feature io-reveal" style="transition-delay: {{ forloop.index0 | modulo: 2 | times: 100 }}ms">
+        <i class="fa-solid fa-{{ feature.icon }}" aria-hidden="true"></i>
+        <h3><span>{{ feature.title }}</span></h3>
+        <p>{{ feature.text }}</p>
+      </section>
+    {% endfor %}
+  </div>
+
+  {% if page.installations %}
+    {% include en-film-heading.html title="Real Installations" direction="right" %}
+    {% for installation in page.installations %}
+      <div class="film-installation">
+        {% if installation.vehicle %}<h3>{{ installation.vehicle }}</h3>{% endif %}
+        <div class="film-gallery">
+          {% for photo in (1..3) %}
+            <div class="io-reveal">
+              <img src="{{ asset_dir }}{{ installation.photos }}-{{ photo }}.jpg"
+                alt="{{ page.model }} {{ page.name }}{% if installation.vehicle %} on a {{ installation.vehicle }}{% endif %}, view {{ photo }}"
+                loading="lazy" decoding="async">
+            </div>
+          {% endfor %}
+        </div>
+        <a href="https://www.instagram.com/p/{{ installation.post }}/" target="_blank" rel="noopener noreferrer" class="film-social">
+          <i class="fa-brands fa-instagram" aria-hidden="true"></i>More photos on Instagram
+        </a>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% for panel in page.illustrations %}
+    <figure class="film-comparison io-reveal">
+      <img src="{{ asset_dir }}{{ panel.image }}" alt="{{ panel.alt }}" loading="lazy" decoding="async">
+      <figcaption><span>{{ panel.caption }}</span></figcaption>
+    </figure>
+  {% endfor %}
+  <a class="film-back" href="{{ '/en/products/' | relative_url }}"><span aria-hidden="true">←</span> All Products</a>
+</article>

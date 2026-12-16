@@ -1,0 +1,37 @@
+---
+layout: page-flush
+lang: en
+permalink: /en/products/
+title: Paint and Sunroof Protection Films
+description: "Explore the AKS film lineup. Choose Color PPF, clear gloss or matte paint protection, or solar protection for your glass roof."
+image: https://aks-ppf.github.io/images/ui/products/products-homepage-color-ppf.png
+products:
+  - { model: COLOR, name: Color Paint Protection Film, slug: color-ppf, banner: color-ppf }
+  - { model: GL-75, name: Gloss PPF, slug: tpu-gl75, banner: gl-75 }
+  - { model: GL-75PRO, name: High-Stretch Gloss PPF, slug: tpu-gl75pro, banner: gl-75pro }
+  - { model: MA-75, name: Matte PPF, slug: tpu-ma75, banner: ma-75 }
+  - { model: SR-75, name: Sunroof Protection Film, slug: tpu-sr75, banner: sr-75 }
+---
+<link rel="stylesheet" href="{{ '/assets/en/products.css' | relative_url }}">
+<section class="film-lineup">
+  <h1 class="sr-only">AKS Paint and Sunroof Protection Films</h1>
+  {% for item in page.products %}
+    {% assign parity = forloop.index | modulo: 2 %}
+    <a class="film-card{% if parity == 0 %} reverse{% endif %}" href="{{ '/en/products/' | append: item.slug | append: '/' | relative_url }}">
+      <div class="film-card-image">
+        <img src="https://aks-ppf.github.io/images/ui/products/products-homepage-{{ item.banner }}.png" alt="" {% unless forloop.first %}loading="lazy"{% endunless %} decoding="async">
+      </div>
+      <div class="film-card-copy">
+        <h2 class="aks-brand-type">{{ item.model }}{% if item.slug == 'color-ppf' %} <span>PPF</span>{% endif %}</h2>
+        <p>{{ item.name }}</p>
+      </div>
+    </a>
+    {% unless forloop.last %}
+      <div class="film-marquee" aria-hidden="true">
+        <div class="aks-brand-type film-strip{% if parity == 0 %} reverse{% endif %}">
+          {% for copy in (1..2) %}<span>AKS PPF AKS PPF AKS PPF AKS PPF AKS PPF AKS PPF</span>{% endfor %}
+        </div>
+      </div>
+    {% endunless %}
+  {% endfor %}
+</section>
