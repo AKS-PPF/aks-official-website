@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "e32ff4a212daa2c2ae617b9f2f8520c0b718efa6",
-  "published": 18,
+  "sourceCommit": "520a93db3211770ae80e65f32bdb5139faa1eb56",
+  "published": 19,
   "missing": [],
   "mappings": {
     "GTPU-0001": "test.png",
@@ -9,6 +9,7 @@
     "GTPU-0051": "GTPU-0051.jpg",
     "GTPU-0052": "GTPU-0052.jpg",
     "GTPU-0057": "GTPU-0057.jpg",
+    "GTPU-0069": "GTPU-0069.jpg",
     "GTPU-0074": "GTPU-0074.jpg",
     "GTPU-0106": "GTPU-0106.jpg",
     "GTPU-0124": "GTPU-0124.jpg",
