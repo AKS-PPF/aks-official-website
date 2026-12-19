@@ -1,7 +1,11 @@
 {
   "repository": "AKS-PPF/color-ppf-car-images",
-  "sourceCommit": "520a93db3211770ae80e65f32bdb5139faa1eb56",
+  "sourceCommit": "70e3c2a7b9101d13f9f9dd8588db46983abd1e1f",
   "files": {
+    "GTPU-0001.jpg": {
+      "sha": "24423a2a01be691a3caf54f8aa71dbae82948a8d",
+      "bytes": 790604
+    },
     "GTPU-0005.jpg": {
       "sha": "dba51c176e22d566b5fa42291def2eee415090b7",
       "bytes": 844379
