@@ -8,10 +8,13 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
     if (!isCurrent(entry.context) || entry.file && now() - entry.readyAt >= maxAgeMs) { clear(); return null; }
     return entry;
   }
-  async function boundedBlob(response, signal) {
-    if (!response.ok || response.headers.get('content-type')?.split(';')[0].trim() !== 'image/png') { await response.body?.cancel(); throw Error('share-file-unavailable'); }
+  async function boundedBlob(response, signal, type, limit) {
+    if (!response.ok || response.headers.get('content-type')?.split(';')[0].trim() !== type) {
+      await response.body?.cancel();
+      throw Object.assign(Error('share-file-unavailable'), { status: response.status });
+    }
     const declared = Number(response.headers.get('content-length'));
-    if (Number.isFinite(declared) && declared > maxBytes) { await response.body?.cancel(); throw Error('share-file-too-large'); }
+    if (Number.isFinite(declared) && declared > limit) { await response.body?.cancel(); throw Error('share-file-too-large'); }
     let blob;
     if (response.body?.getReader) {
       const reader = response.body.getReader(), chunks = []; let size = 0;
@@ -19,21 +22,28 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
         while (true) {
           const { done, value } = await reader.read(); if (done) break;
           size += value.byteLength;
-          if (signal.aborted || size > maxBytes) throw Error('share-file-unavailable');
+          if (signal.aborted || size > limit) throw Error('share-file-unavailable');
           chunks.push(value);
         }
       } catch (error) { await reader.cancel().catch(() => {}); throw error; }
       finally { reader.releaseLock(); }
-      blob = new Blob(chunks, { type: 'image/png' });
+      blob = new Blob(chunks, { type });
     } else blob = await response.blob();
-    if (!blob.size || blob.size > maxBytes || signal.aborted) throw Error('share-file-unavailable');
-    const signature = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
-    if (![137,80,78,71,13,10,26,10].every((byte, i) => signature[i] === byte)) throw Error('share-file-invalid');
+    if (!blob.size || blob.size > limit || signal.aborted) throw Error('share-file-unavailable');
+    const signature = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const valid = type === 'image/webp'
+      ? String.fromCharCode(...signature.slice(0,4), ...signature.slice(8,12)) === 'RIFFWEBP'
+      : [137,80,78,71,13,10,26,10].every((byte, i) => signature[i] === byte);
+    if (!valid) throw Error('share-file-invalid');
     return blob;
   }
   async function readPng(path, signal) {
     const response = await fetchResult(path, { signal, cache: 'no-store' });
-    return boundedBlob(response, signal);
+    return boundedBlob(response, signal, 'image/png', maxBytes);
+  }
+  async function readThumbnail(path, signal) {
+    const response = await fetchResult(path + '/thumbnail', { signal, cache: 'no-store' });
+    return boundedBlob(response, signal, 'image/webp', 1024 * 1024);
   }
   function prepare(context, { retry = false, displayPng = null } = {}) {
     if (!context || !isCurrent(context) || typeof FileType !== 'function') { clear(); return Promise.resolve(false); }
@@ -46,6 +56,7 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
       try {
         // The currently decoded preview has already passed the same readPng checks.
         const blob = displayPng || await readPng(context.path, item.controller.signal);
+        if (blob.type !== 'image/png') throw Error('share-file-invalid');
         if (entry !== item || !isCurrent(context) || item.controller.signal.aborted) return false;
         item.file = new FileType([blob], context.filename, { type: 'image/png' });
         item.readyAt = now(); item.prepareMs = item.readyAt - item.startedAt; item.state = 'ready';
@@ -85,5 +96,5 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
       return share(context.key, navigator);
     }) };
   }
-  return { readPng, prepare, share, shareFromClick, clear, state(key) { return current(key)?.state || 'empty'; } };
+  return { readPng, readThumbnail, prepare, share, shareFromClick, clear, state(key) { return current(key)?.state || 'empty'; } };
 }
