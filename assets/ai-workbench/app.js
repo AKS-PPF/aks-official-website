@@ -43,9 +43,10 @@ let photoOperation = null;
 const serverClock = createServerClock();
 const familyStore = createFamilyStore({ clock: serverClock }), purgedFamilies = new Set();
 let clockContext = 0, sessionContext = 0;
-let pendingShare = null;
+let pendingShare = null, resultPreview = null, swipeHint = null;
 const resultShare = createResultShare({ fetchResult: assetFetch, isCurrent: shareContextCurrent });
 function resetTimeContext(reason) {
+  cancelSwipeHint();
   clockContext++; serverClock.invalidate(reason); clearPreparedShare();
   if (reason === 'session-revalidation-required') closeLightbox({ restoreFocus: false });
 }
@@ -228,6 +229,8 @@ async function refreshFamily({ invalidate = false, forGeneration = false } = {})
       await restoreActive(photos.activeJobs[0]);
       return false;
     }
+    if (resultPreview && resultPreview.session !== sessionContext && !showingOriginal
+        && currentResult?.uploadId === id && availableResult(currentResult)) selectPreviewSource(false);
     return true;
   } catch { if (current()) familyStore.suspend(id); return false; }
   finally { if (serial === familyRefreshSerial) { familyRefreshController = null; controls(); void prepareVisibleShare(); } }
@@ -366,6 +369,63 @@ async function request(path, options = {}) {
 function post(path, value) {
   return request(path, { method: 'POST', headers: adapter.writeHeaders(config.token), body: JSON.stringify(value) });
 }
+function cancelSwipeHint() {
+  swipeHint?.controller.abort();
+  swipeHint = null;
+}
+// Only a deliberate horizontal swipe can start one adjacent result read.
+// The gesture owns the request until release, cancellation or a context change.
+function hintPreview(delta) {
+  cancelSwipeHint();
+  if (!delta || !nativeFileShare() || typeof File !== 'function' || !sessionReady || navigator.connection?.saveData) return;
+  const job = adjacentResult(delta);
+  if (!job || job.uploadId !== upload?.id || !availableResult(job)) return;
+  const controller = new AbortController();
+  swipeHint = { path: job.resultUrl, controller, session: sessionContext, revision: photoRevision,
+    png: resultShare.readPng(job.resultUrl, controller.signal).catch(() => null) };
+}
+// Keep a single private PNG for the displayed slide on native-share devices.
+// The URL lives only as long as this preview, never in storage or a shared cache.
+function releaseResultPreview() {
+  const previous = resultPreview;
+  resultPreview = null;
+  previous?.controller.abort();
+  if (previous?.url) URL.revokeObjectURL(previous.url);
+}
+function selectPreviewSource(original) {
+  const image = $('preview');
+  const path = original ? upload.imageUrl : currentResult.resultUrl;
+  if (!original && resultPreview?.path === path && resultPreview.session === sessionContext
+      && resultPreview.revision === photoRevision) return;
+  releaseResultPreview();
+  if (original || !nativeFileShare() || typeof File !== 'function') {
+    if (image.getAttribute('src') !== apiUrl(path)) image.src = apiUrl(path);
+    return;
+  }
+  const pending = swipeHint?.path === path && swipeHint.session === sessionContext && swipeHint.revision === photoRevision ? swipeHint : null;
+  if (pending) swipeHint = null;
+  const entry = { path, session: sessionContext, revision: photoRevision, controller: pending?.controller || new AbortController() };
+  resultPreview = entry;
+  const current = () => resultPreview === entry && entry.session === sessionContext && entry.revision === photoRevision
+    && !showingOriginal && currentResult?.resultUrl === path && currentResult.uploadId === upload?.id && availableResult(currentResult);
+  entry.ready = (pending?.png || resultShare.readPng(path, entry.controller.signal)).then(blob => {
+    if (!current()) return false;
+    if (!blob) throw new Error('Preview unavailable');
+    entry.url = URL.createObjectURL(blob);
+    if (!document.hidden) entry.png = blob;
+    image.src = entry.url;
+    return true;
+  }).catch(() => {
+    if (current()) invalidateResult(currentResult.id);
+    return false;
+  });
+}
+async function decodePreview() {
+  const entry = resultPreview;
+  if (entry && (!await entry.ready || entry !== resultPreview)) throw new Error('Preview changed');
+  await $('preview').decode();
+  if (entry !== resultPreview) throw new Error('Preview changed');
+}
 function show(original) {
   showingOriginal = original;
   if (original) clearPreparedShare();
@@ -374,8 +434,7 @@ function show(original) {
   const real = currentResult?.mode === 'real';
   $('preview-error').hidden = true; $('preview').hidden = false;
   if (original) $('result-load-state').hidden = true;
-  const nextPreview = original ? apiUrl(upload.imageUrl) : currentResult.resultUrl;
-  if ($('preview').getAttribute('src') !== nextPreview) $('preview').src = nextPreview;
+  selectPreviewSource(original);
   $('preview').alt = original ? ui.text('ui066') : real ? ui.text('ui067') : ui.text('ui068');
   $('original-tab').setAttribute('aria-selected', String(original));
   $('result-tab').setAttribute('aria-selected', String(!original));
@@ -395,12 +454,12 @@ function show(original) {
   renderCarousel();
   if (!original) void prepareVisibleShare();
 }
-function setUpload(value) {
+function setUpload(value, { deferOriginal = false } = {}) {
   resetTimeContext('photo-context-changed');
   upload = normalizeUpload(typeof value === 'string' ? recentPhotos.find(item => item.id === value) || { id: value } : value);
   state.upload = upload; persist();
   $('upload-empty').hidden = true; $('preview').hidden = false; $('replace').hidden = false;
-  show(true);
+  if (!deferOriginal) show(true);
 }
 function setResult(job, { measure = true } = {}) {
   if (job.uploadId !== upload?.id || !availableResult(job)) return;
@@ -430,8 +489,8 @@ async function measureDisplay(job) {
   $('result-load-state').hidden = false; $('result-load-state').textContent = ui.text('ui082');
   const displayStarted = performance.now();
   try {
-    await $('preview').decode();
-    if (new URL($('preview').currentSrc).pathname !== job.resultUrl) throw new Error('Preview changed');
+    await decodePreview();
+    if (!lightboxImageSource($('preview'), job.resultUrl)) throw new Error('Preview changed');
     if (photoRevision !== revision || currentResult?.id !== job.id || !availableResult(job)) throw new Error('Preview changed');
     generationProgress.complete(job);
     $('result-load-state').hidden = true; $('processing').hidden = true;
@@ -482,6 +541,8 @@ function availableResult(job) {
     && job.resultAvailable !== false && job.resultUrl === `/api/results/${job.id}` && job.downloadUrl === `/api/results/${job.id}?download=1`;
 }
 function clearResult() {
+  cancelSwipeHint();
+  releaseResultPreview();
   clearPreparedShare();
   currentResult = null; $('download').hidden = true; $('download').removeAttribute('href');
   $('preview-open').hidden = true;
@@ -503,8 +564,9 @@ function resultCard(job, comparison = false) {
   const revision = photoRevision;
   const item = document.createElement('article'); item.className = comparison ? 'comparison-card' : 'history-card';
   item.setAttribute('data-job-id', job.id); item.setAttribute('tabindex', '-1');
-  const image = document.createElement('img'); image.src = apiUrl(job.resultUrl); image.alt = `${job.colorId || ui.text('ui080')} ${job.mode === 'mock' ? ui.text('ui094') : ui.text('ui095')}`;
-  image.loading = 'lazy';
+  const image = document.createElement('img');
+  image.loading = 'lazy'; image.src = apiUrl(job.resultUrl);
+  image.alt = `${job.colorId || ui.text('ui080')} ${job.mode === 'mock' ? ui.text('ui094') : ui.text('ui095')}`;
   image.setAttribute('role', 'button'); image.setAttribute('tabindex', '0'); image.setAttribute('aria-haspopup', 'dialog'); image.setAttribute('aria-controls', 'result-lightbox');
   image.setAttribute('aria-label', ui.text('ui096' , job.colorId || ui.text('ui080'), job.colorName || ui.text('ui081')));
   image.onclick = () => openLightbox(job.id, comparison ? 'comparison' : 'history', image);
@@ -537,13 +599,16 @@ function renderHistory() {
   $('history').replaceChildren();
   $('history-count').textContent = ui.text('ui102' , historyJobs.size); $('history-empty').hidden = historyJobs.size > 0;
   $('compare-count').textContent = ui.text('ui103' , comparisonIds.size);
-  for (const job of historyJobs.values()) $('history').append(resultCard(job));
+  // Carousel dots only need job metadata. A hidden dialog must not request PNGs.
+  if (!$('history-dialog').open) return;
+  for (const job of historyJobs.values()) if (availableResult(job)) $('history').append(resultCard(job));
 }
 function exitComparison() {
   comparisonRequest++; comparing = false; comparisonPending = false;
   $('compare-view').hidden = true; $('compare-grid').replaceChildren();
 }
 function renderComparison() {
+  if (!$('history-dialog').open) return;
   $('compare-grid').replaceChildren(); $('compare-grid').setAttribute('data-count', String(comparisonIds.size));
   for (const id of comparisonIds) if (historyJobs.has(id)) $('compare-grid').append(resultCard(historyJobs.get(id), true));
   comparisonIndex = 0; $('compare-position').textContent = `1 / ${comparisonIds.size}`;
@@ -584,6 +649,10 @@ function lightboxIds(session = lightbox) {
 }
 function lightboxImageSource(image, path, requested = false) {
   try {
+    if (image === $('preview') && resultPreview) {
+      return resultPreview.path === path && resultPreview.session === sessionContext && resultPreview.revision === photoRevision
+        && Boolean(resultPreview.url) && (requested ? image.src : image.currentSrc) === resultPreview.url;
+    }
     const source = new URL(requested ? image.src : image.currentSrc || image.src, location.href || image.currentSrc);
     const target = new URL(path, location.origin || source.origin);
     return (!location.origin || source.origin === location.origin) && source.href === target.href;
@@ -712,6 +781,10 @@ function lightboxError(message) {
   lightboxNavigation();
 }
 async function openLightbox(id, scope, trigger) {
+  if (scope === 'preview' && resultPreview && !resultPreview.url) {
+    const entry = resultPreview;
+    if (!await entry.ready || entry !== resultPreview || currentResult?.id !== id) return;
+  }
   if (lightbox?.borrowedImage?.image === trigger && $('result-lightbox').open) return;
   if (!upload || adapter.cloud && !sessionReady || !familyStore.read(upload.id).canView) return;
   const original = id === 'original' && scope === 'preview';
@@ -928,6 +1001,7 @@ async function submitFeedback(event) {
   }
 }
 function clearPhoto() {
+  releaseResultPreview();
   resetTimeContext('photo-context-changed');
   photoRevision++; upload = null; currentResult = null; delete state.upload;
   $('result-load-state').hidden = true;
@@ -947,12 +1021,14 @@ function closeRecent() {
 }
 function renderRecent() {
   $('recent-list').replaceChildren();
+  if (!$('recent-panel').open) return;
   $('recent-message').textContent = recentPhotos.length ? '' : ui.text('ui131');
   recentPhotos.forEach((photo, index) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'recent-photo';
     const family = familyStore.read(photo.id);
     button.setAttribute('aria-pressed', String(photo.id === upload?.id)); button.disabled = busy || !family.canView;
-    const image = document.createElement('img'); if (family.canView) image.src = apiUrl(photo.thumbnailUrl); image.hidden = !family.canView; image.alt = ui.text('ui132' , String(index + 1).padStart(2, '0')); image.loading = 'lazy';
+    const image = document.createElement('img'); image.loading = 'lazy';
+    if (family.canView) image.src = apiUrl(photo.thumbnailUrl); image.hidden = !family.canView; image.alt = ui.text('ui132' , String(index + 1).padStart(2, '0'));
     image.onerror = () => { image.hidden = true; detail.textContent = ui.text('ui133'); if (upload?.id === photo.id) void invalidatePhoto(); };
     const info = document.createElement('span'), title = document.createElement('strong'), detail = document.createElement('small');
     title.textContent = photo.familySavedAt ? ui.date(photo.familySavedAt) : ui.text('ui134');
@@ -1001,9 +1077,12 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
     if (photoRevision !== selectionRevision) return;
     state = knownJob ? { ...state, uploadId: id, requestId: knownJob.requestId, jobId: knownJob.id, colorId: knownJob.colorId }
       : { uploadId: id, colorId: selected.id };
-    persist(); setUpload(selectedPhoto);
+    // Resolve the first authorized slide before assigning any full-size src.
+    // An active job still needs its original while the worker runs.
+    persist(); setUpload(selectedPhoto, { deferOriginal: !knownJob });
     if (!knownJob) {
       await history().catch(() => status(ui.text('ui139')));
+      if (photoRevision !== selectionRevision || upload?.id !== id) return;
       const first = orderedResults(historyJobs.values())[0]; if (first) setResult(first); else show(true);
       photoReady();
       if (automatic) status(ui.text('ui140'));
@@ -1517,8 +1596,7 @@ try {
     else { clearPhoto(); photoReady(); if (unavailable) status(ui.text('ui232')); }
   }
   // Keep the private placeholder until a recovered image can actually be drawn.
-  // decode() reuses the existing protected IMG request; it never fetches a copy.
-  if (!hasPendingSubmission() && upload && !$('preview').hidden) await $('preview').decode().catch(() => {});
+  if (!hasPendingSubmission() && upload && !$('preview').hidden) await decodePreview().catch(() => {});
   finishPhotoEntry();
   if (!hasPendingSubmission() && state.colorId !== selected.id) { state.colorId = selected.id; persist(); }
   controls();
@@ -1586,6 +1664,7 @@ function shareContext() {
 }
 function shareContextCurrent(context) { return Boolean(context && shareContext()?.key === context.key); }
 function clearPreparedShare() {
+  if (resultPreview) resultPreview.png = null;
   pendingShare = null; $('share-prepare').setAttribute('aria-busy', 'false');
   resultShare.clear(); $('share-open').hidden = true;
   $('share-prepare').setAttribute('data-share-state', 'empty');
@@ -1601,14 +1680,18 @@ function updateShareFallback(context) {
   $('share-message').textContent = !nativeFileShare() ? ui.text('ui239') : state === 'ready' ? ui.messages.shareReady
     : state === 'failed' ? ui.text('ui242') : ui.messages.sharePreparing;
 }
-async function prepareVisibleShare({ retry = false } = {}) {
+async function prepareVisibleShare({ retry = false, userIntent = false } = {}) {
   const context = shareContext();
   if (!context || !nativeFileShare()) return false;
   try {
-    // No background downloads until the currently displayed image really decodes.
-    await $('preview').decode();
-    if (!shareContextCurrent(context) || $('preview').hidden) return false;
-    const preparing = resultShare.prepare(context, { retry });
+    await decodePreview();
+    if (!shareContextCurrent(context) || $('preview').hidden || !lightboxImageSource($('preview'), currentResult.resultUrl)) return false;
+    const displayPng = resultPreview?.png;
+    // Hand off this exact authorized file once. A periodic Family refresh
+    // must not trigger a fresh download after the in-memory share expires.
+    if (!displayPng && !retry && !userIntent) return resultShare.state(context.key) === 'ready';
+    if (resultPreview) resultPreview.png = null;
+    const preparing = resultShare.prepare(context, { retry, displayPng });
     updateShareFallback(context);
     const ready = await preparing;
     updateShareFallback(context);
@@ -1652,7 +1735,7 @@ function shareCurrentResult() {
 }
 $('share-prepare').onclick = shareCurrentResult;
 $('share-open').onclick = shareCurrentResult;
-$('share-prepare').onpointerenter = $('share-prepare').onfocus = () => { void prepareVisibleShare(); };
+$('share-prepare').onpointerenter = $('share-prepare').onfocus = () => { void prepareVisibleShare({ userIntent: true }); };
 
 let realRefreshSerial = 0;
 async function refreshRealState() {
@@ -1758,10 +1841,14 @@ function renderCarousel() {
     button.setAttribute('aria-current', String(i === index)); button.disabled = busy;
   });
 }
+function adjacentResult(delta) {
+  const sequence = [null, ...orderedResults(historyJobs.values())];
+  const index = showingOriginal ? 0 : sequence.findIndex(job => job?.id === currentResult?.id);
+  return sequence[(index + delta + sequence.length) % sequence.length];
+}
 function movePreview(delta) {
   if(busy||!upload||!familyStore.read(upload.id).canView)return;
-  const jobs=orderedResults(historyJobs.values()), sequence=[null,...jobs];
-  const index=showingOriginal?0:sequence.findIndex(j=>j?.id===currentResult?.id), next=sequence[(index+delta+sequence.length)%sequence.length];
+  const next = adjacentResult(delta);
   if(next)setResult(next,{measure:false});else show(true);
 }
 function originalViewerCurrent(session, original) {
@@ -1858,14 +1945,20 @@ function wireConsumer() {
   for (const id of ['problem-dialog','color-dialog','recent-panel','filter-dialog','info-dialog','history-dialog','share-dialog','delete-dialog']) dialogs.bind($(id));
   dialogs.bind($('result-lightbox'), { onDismiss: () => closeLightbox() });
   dialogs.bind($('recent-panel'), { onDismiss: closeRecent });
-  wireWorkbenchLayout({ document, window, movePreview, canPreview: () => Boolean(upload && !busy && !$('preview').hidden && $('processing').hidden && familyStore.read(upload.id).canView),
+  wireWorkbenchLayout({ document, window, movePreview, hintPreview, canPreview: () => Boolean(upload && !busy && !$('preview').hidden && $('processing').hidden && familyStore.read(upload.id).canView),
     openPreview: () => openLightbox(showingOriginal ? 'original' : currentResult?.id, 'preview', $('preview')) });
 
   $('carousel-prev').onclick=()=>movePreview(-1);$('carousel-next').onclick=()=>movePreview(1);
   $('color-close').onclick=$('color-cancel').onclick=()=>$('color-dialog').close();
   for (const id of ['menu-open', 'brand-open']) if ($(id)) $(id).onclick=()=>dialogs.open($('info-dialog'));
   $('info-close').onclick=()=>$('info-dialog').close();
-  $('history-open').onclick=()=>{$('info-dialog').close();dialogs.open($('history-dialog'));};
+  $('history-open').onclick=()=>{
+    $('info-dialog').close(); dialogs.open($('history-dialog')); renderHistory();
+    if (comparing) renderComparison();
+  };
+  $('history-dialog').addEventListener('close', () => {
+    if (!$('history-dialog').open) { $('history').replaceChildren(); $('compare-grid').replaceChildren(); }
+  });
   $('history-close').onclick=()=>$('history-dialog').close();
   $('share-close').onclick=()=>$('share-dialog').close();
   $('share-fallback').onclick=()=>{const job=currentResult;if(!showingOriginal&&availableResult(job))return downloadResult(job,photoRevision,()=>!showingOriginal&&currentResult?.id===job.id);};

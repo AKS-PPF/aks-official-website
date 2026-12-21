@@ -16,14 +16,14 @@
 .ai-integrated-page.ai-workbench-active .aks-header { background:#050505; }
 @media (max-width:991.98px) {
   .ai-integrated-page.ai-workbench-active {
-    --aks-header-slide:280ms ease-in-out;
-    --aks-active-header-height:calc(var(--aks-native-header-height) - var(--aks-header-hidden, 0px));
+    --aks-header-slide:0.3s ease;
   }
   .ai-integrated-page.ai-workbench-active .aks-header {
-    transform:translateY(calc(-1 * var(--aks-header-hidden, 0px)));
+    transform:translateY(0);
     transition:transform var(--aks-header-slide);
   }
-  .header-tracking .ai-integrated-page.ai-workbench-active { --aks-header-slide:0s; }
+  .header-collapsed .ai-integrated-page.ai-workbench-active { --aks-active-header-height:0px; }
+  .header-collapsed .ai-integrated-page.ai-workbench-active .aks-header { transform:translateY(-100%); }
   .ai-integrated-page.ai-workbench-active #ai-workbench {
     /* Animate the header space independently of keyboard and viewport resizing. */
     box-sizing:border-box;
