@@ -5,7 +5,7 @@ const upstreamOrigin = 'https://aks-ai-web-staging-staging.up.railway.app';
 const projectHost = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)?aks-official-staging\.pages\.dev$/;
 const uuid = '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
 const routes = {
-  GET: new RegExp(`^/api/(?:branding/logo|config|session|colors(?:/GTPU-\\d{4}/(?:reference|display|thumbnail))?|uploads|jobs(?:/active)?|uploads/${uuid}(?:/thumbnail)?|jobs/${uuid}(?:/feedback)?|(?:submissions|results)/${uuid})$`, 'i'),
+  GET: new RegExp(`^/api/(?:branding/logo|config|session|colors(?:/GTPU-\\d{4}/(?:reference|display|thumbnail))?|uploads|jobs(?:/active)?|uploads/${uuid}(?:/thumbnail)?|jobs/${uuid}(?:/feedback)?|submissions/${uuid}|results/${uuid}(?:/thumbnail)?)$`, 'i'),
   POST: new RegExp(`^/api/(?:session|uploads|jobs|confirmations|jobs/${uuid}/feedback|uploads/${uuid}/select)$`, 'i'),
   DELETE: new RegExp(`^/api/uploads/${uuid}$`, 'i'),
 };
