@@ -6,7 +6,7 @@ const projectHost = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)?aks-official-st
 const uuid = '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
 const routes = {
   GET: new RegExp(`^/api/(?:branding/logo|config|session|colors(?:/GTPU-\\d{4}/(?:reference|display|thumbnail))?|uploads|jobs(?:/active)?|uploads/${uuid}(?:/thumbnail)?|jobs/${uuid}(?:/feedback)?|submissions/${uuid}|results/${uuid}(?:/thumbnail)?)$`, 'i'),
-  POST: new RegExp(`^/api/(?:session|uploads|jobs|confirmations|jobs/${uuid}/feedback|uploads/${uuid}/select)$`, 'i'),
+  POST: new RegExp(`^/api/(?:guard/verify|session|uploads|jobs|confirmations|jobs/${uuid}/feedback|uploads/${uuid}/select)$`, 'i'),
   DELETE: new RegExp(`^/api/uploads/${uuid}$`, 'i'),
 };
 const downloadRoute = new RegExp(`^/api/results/${uuid}$`, 'i');
@@ -81,17 +81,35 @@ async function readBody(request) {
   return body;
 }
 
+// Only the trusted Pages edge supplies the client address. The Gateway
+// receives a keyed pseudonym (rotated daily), never a browser-provided IP.
+async function bridgeSource(key,request) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip || !/^[a-f0-9.:]{2,45}$/i.test(ip)) throw new Rejected(403,'edge-unavailable');
+  const bytes = new TextEncoder();
+  const signingKey = await crypto.subtle.importKey('raw', bytes.encode(key),
+    { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', signingKey,
+    bytes.encode(new Date().toISOString().slice(0,10)+'|'+ip));
+  return Array.from(new Uint8Array(signature),v=>v.toString(16).padStart(2,'0')).join('');
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       validateBrowserRequest(request, url);
+      if (url.hostname !== 'aks-official-staging.pages.dev' || !env.AKS_PAGES_BRIDGE_KEY ||
+        env.AKS_PAGES_BRIDGE_KEY.length < 40) throw new Rejected(403, 'edge-unavailable');
+      const source = await bridgeSource(env.AKS_PAGES_BRIDGE_KEY, request);
       const cookie = sessionCookie(request.headers.get('Cookie') || '');
       const body = await readBody(request);
       // Build headers from an allowlist: no client Authorization, admin proof,
       // Forwarded, X-Forwarded-* or IP claims cross this trust boundary.
       const headers = new Headers({
+        'X-AKS-Bridge': env.AKS_PAGES_BRIDGE_KEY,
+        'X-AKS-Source': source,
         Accept: '*/*',
         'Accept-Encoding': 'identity',
         Origin: upstreamOrigin,
