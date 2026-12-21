@@ -37,7 +37,7 @@ const API_BASE = '';
 const apiUrl = path => API_BASE + sameOriginApiPath(path);
 let showingOriginal = true;
 let picker;
-let config, upload, selected, currentResult, busy = false, polling = false;
+let config, upload, selected, currentResult, busy = false, polling = false, recovering = false;
 let recentPhotos = [], photoRevision = 0, recentRequest = 0;
 let photoOperation = null;
 const serverClock = createServerClock();
@@ -138,7 +138,7 @@ function controls() {
   $('camera').disabled = $('choose').disabled;
   $('original-tab').disabled = !upload || !family.canView;
   $('result-tab').disabled = !currentResult || !family.canView;
-  $('refresh-job').disabled = polling;
+  $('refresh-job').disabled = polling || recovering || phase === 'processing';
   $('recent-open').disabled = sessionBlocked || !config || !selected;
   $('recent-upload').disabled = sessionBlocked || busy && !photoOperation || !selected;
   for (const [index, button] of [...$('recent-list').children].entries()) button.disabled = busy || !familyStore.read(recentPhotos[index]?.id).canView;
@@ -224,9 +224,9 @@ async function refreshFamily({ invalidate = false, forGeneration = false } = {})
     const photos = await recent({ signal: controller.signal, isCurrent: current });
     if (!current() || photos.stale) return false;
     if (!photos.uploads.some(photo => photo.id === id)) familyStore.suspend(id, { denyView: true });
-    if (!state.requestId && (!busy || forGeneration) && photos.activeJobs?.length) {
-      state.safetyCheck = true; persist(); busy = true; $('refresh-job').hidden = false;
-      setPhase('unknown', ui.text('ui031'), 'error'); status(ui.text('ui032'));
+    if (!hasPendingSubmission() && (!busy || forGeneration) && photos.activeJobs?.length) {
+      await restoreActive(photos.activeJobs[0]);
+      return false;
     }
     return true;
   } catch { if (current()) familyStore.suspend(id); return false; }
@@ -279,6 +279,7 @@ function apiErrorMessage(code, fallback = ui.text('ui036')) {
     'real-disabled': ui.text('ui042'),
     'browser-real-disabled': ui.text('ui043'),
     'real-busy': ui.text('ui044'),
+    'queue-full': ui.messages.queueFull,
     'real-policy-closed': ui.text('ui045'),
     'rate-limited': ui.text('ui046'),
     'confirmation-invalid': ui.text('ui047'),
@@ -350,10 +351,17 @@ async function request(path, options = {}) {
     else if (current && response.status === 401) { sessionContext++; resetTimeContext('session-revalidation-required'); }
   }
   if (upload) controls();
-  if (!response.ok) { const code = apiErrorCode(data), error = new Error(apiErrorMessage(code, typeof data?.error === 'string' ? data.error : undefined)); error.status = response.status; error.code = code; if (!(path === '/api/session' && initializing) && !path.startsWith('/api/admin/')) showProblem(error.message); throw error; }
+  if (!response.ok) {
+    const code = apiErrorCode(data), error = new Error(apiErrorMessage(code, typeof data?.error === 'string' ? data.error : undefined));
+    error.status = response.status; error.code = code;
+    const checkingJob = polling && method === 'GET' && path.startsWith('/api/jobs/');
+    const submitting = path === '/api/jobs' && method === 'POST';
+    if (!checkingJob && !submitting && !(path === '/api/session' && initializing) && !path.startsWith('/api/admin/')) showProblem(error.message);
+    throw error;
+  }
   if (adapter.cloud && !current) { const error = new Error(ui.text('ui065')); error.code = 'stale-response'; throw error; }
   if ((/^\/api\/(?:jobs|submissions)\//.test(path) || path === '/api/jobs') && data?.id) return normalizeJob(data);
-  return Array.isArray(data?.jobs) ? { ...data, jobs: data.jobs.map(normalizeJob) } : data;
+  return Array.isArray(data?.jobs) ? { ...data, jobs: data.jobs.map(job => normalizeJob({ ...job, serverTime: data.serverTime })) } : data;
 }
 function post(path, value) {
   return request(path, { method: 'POST', headers: adapter.writeHeaders(config.token), body: JSON.stringify(value) });
@@ -429,7 +437,7 @@ async function measureDisplay(job) {
     $('result-load-state').hidden = true; $('processing').hidden = true;
     const now = performance.now(), samePage = state.pageId === pageId;
     const fresh = generationRequestId === job.requestId;
-    if (!needsMeasurement || !adapter.capabilities.timing) return;
+    if (!needsMeasurement || !adapter.capabilities.timing) return true;
     await post(`/api/jobs/${job.id}/timing`, {
       uploadRoundTripMs: samePage ? state.uploadRoundTripMs ?? null : null,
       displayMs: now - displayStarted,
@@ -437,9 +445,11 @@ async function measureDisplay(job) {
       uploadToDisplayMs: samePage && fresh && uploadStarted !== undefined ? now - uploadStarted : null,
       resumed: !fresh || !samePage,
     });
+    return true;
   } catch {
     measured.delete(job.id);
     if (photoRevision === revision && currentResult?.id === job.id && $('result-load-state').textContent === ui.text('ui082')) $('result-load-state').textContent = ui.text('ui083');
+    return false;
   }
 }
 async function history() {
@@ -952,7 +962,7 @@ function renderRecent() {
     $('recent-list').append(button);
   });
 }
-async function recent({ isCurrent = () => true, signal } = {}) {
+async function recent({ isCurrent = () => true, signal, selectedUploadId = config?.selectedUploadId } = {}) {
   const context = clockContext, serial = ++recentRequest;
   const current = () => context === clockContext && serial === recentRequest && isCurrent();
   const [result, active] = await Promise.all([
@@ -961,14 +971,14 @@ async function recent({ isCurrent = () => true, signal } = {}) {
   ]);
   if (adapter.cloud && current()) {
     result.activeJobs = active.jobs;
-    result.selectedUploadId = config.selectedUploadId;
+    result.selectedUploadId = selectedUploadId;
   }
   if (!current()) return { ...result, stale: true };
   recentPhotos = result.uploads.map(photo => ({ ...photo, ...normalizeUpload(photo) })); renderRecent(); return result;
 }
 async function invalidatePhoto() {
   const pending = Boolean(state.requestId);
-  clearPhoto(); state.uploadId = null; persist(); renderRecent();
+  clearPhoto(); if (!pending) state.uploadId = null; persist(); renderRecent();
   $('preview-error').hidden = false;
   // Losing an image must never discard an unresolved submission lock.
   if (!pending && !busy) photoReady();
@@ -981,20 +991,23 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
   let chosen = false;
   try {
     let selectedPhoto = recentPhotos.find(photo => photo.id === id) || { id };
-    if (knownJob) {
+    if (knownJob && !recentPhotos.some(photo => photo.id === id)) {
       const access = await assetFetch(`/api/uploads/${id}`);
       if (!access.ok) throw new Error(ui.text('ui138'));
-    } else selectedPhoto = { ...selectedPhoto, ...await post(`/api/uploads/${id}/select`, {}), id };
+    } else if (!knownJob && !(automatic && adapter.cloud && config.selectedUploadId === id)) {
+      selectedPhoto = { ...selectedPhoto, ...await post(`/api/uploads/${id}/select`, {}), id };
+      config.selectedUploadId = id;
+    }
     if (photoRevision !== selectionRevision) return;
     state = knownJob ? { ...state, uploadId: id, requestId: knownJob.requestId, jobId: knownJob.id, colorId: knownJob.colorId }
       : { uploadId: id, colorId: selected.id };
     persist(); setUpload(selectedPhoto);
-    await history().catch(() => status(ui.text('ui139')));
     if (!knownJob) {
+      await history().catch(() => status(ui.text('ui139')));
       const first = orderedResults(historyJobs.values())[0]; if (first) setResult(first); else show(true);
       photoReady();
       if (automatic) status(ui.text('ui140'));
-      await recent().catch(() => {});
+      if (!automatic) await recent().catch(() => {});
       closeRecent();
       chosen = photoRevision === selectionRevision && upload?.id === id;
     }
@@ -1003,7 +1016,7 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
       // A different tab may have submitted since our last list read.
       try {
         const { jobs } = await request('/api/jobs/active');
-        if (jobs.length) { await selectPhoto(jobs[0].uploadId, { knownJob: jobs[0] }); await recover(); return; }
+        if (jobs.length) { await restoreActive(jobs[0]); return; }
       } catch {
         state.safetyCheck = true; persist(); busy = true; $('refresh-job').hidden = false;
         setPhase('unknown', ui.text('ui141'), 'error'); status(ui.text('ui142')); return;
@@ -1015,32 +1028,85 @@ async function selectPhoto(id, { automatic = false, knownJob = null } = {}) {
   } finally { if (!knownJob && !state.requestId && !state.safetyCheck) busy = false; renderRecent(); controls(); }
   if (chosen && !automatic && !knownJob) openEntryColorAfterPhoto(id);
 }
+// Only a validated /jobs/active response may adopt a job from another tab.
+async function restoreActive(job) {
+  if (polling || recovering) return;
+  state = { uploadId: job.uploadId, colorId: job.colorId, requestId: job.requestId, jobId: job.id };
+  persist();
+  if (upload?.id !== job.uploadId) await selectPhoto(job.uploadId, { knownJob: job });
+  finishPhotoEntry();
+  void watch(job);
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function waitUntilActive() {
+  if (!document.hidden && navigator.onLine !== false) return;
+  generationProgress.stop();
+  return new Promise(resolve => {
+    const resume = () => {
+      if (document.hidden || navigator.onLine === false) return;
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
+  });
+}
+// Retry only the authenticated GET for this exact job. A stale response on
+// app resume is common when the Family clock is revalidated in parallel.
+async function nextJob(job) {
+  for (let retries = 0; ; retries++) {
+    await waitUntilActive();
+    try {
+      const current = await request(`/api/jobs/${job.id}`, { signal: AbortSignal.timeout?.(8000) });
+      if (current.requestId !== job.requestId || current.uploadId !== job.uploadId || current.colorId !== job.colorId) {
+        throw new Error(ui.text('ui193'));
+      }
+      return current;
+    } catch (error) {
+      generationProgress.stop();
+      const transient = error instanceof TypeError || error.name === 'TimeoutError'
+        || error.code === 'stale-response' || [429, 502, 503, 504].includes(error.status);
+      if (!sessionReady || !transient || retries >= 3) throw error;
+      await wait(1000 * 2 ** retries);
+    }
+  }
+}
 async function watch(job) {
   if (polling) return;
   polling = true; busy = true; controls(); $('refresh-job').hidden = false;
   state.jobId = job.id; state.requestId = job.requestId; persist();
-  const deadline = Date.now() + 15 * 60 * 1000;
+  let deadline = Date.now() + 15 * 60 * 1000;
   try {
     while (job.status === 'processing') {
       setPhase('processing', ui.text('ui144'));
-      generationStage(job.processingStage === 'generating' ? 3 : 2, job);
-      $('processing').hidden = false;
+      generationStage(job.processingStage === 'finalizing' ? 4 : job.processingStage === 'generating' ? 3 : 2, job);
       status(ui.text('ui145' , jobLabel(job)));
       if (Date.now() > deadline) throw new Error(ui.text('ui146'));
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      job = await request(`/api/jobs/${job.id}`);
+      const started = Date.now();
+      await wait(job.processingStage === 'queued' ? 2000 : 1000);
+      job = await nextJob(job);
+      // Background tabs can be suspended for longer than the query window.
+      if (Date.now() - started > 15000) deadline = Date.now() + 15 * 60 * 1000;
     }
     if (job.status === 'success') {
-      generationStage(4, job); await setResult(job); state.requestId = null; state.colorId = selected.id; persist(); busy = false;
-      status(!availableResult(job) ? ui.text('ui147')
+      generationStage(4, job);
+      const viewable = job.uploadId === upload?.id && availableResult(job);
+      if (viewable && !await setResult(job)) {
+        setPhase('unknown', ui.text('ui157'), 'error'); status(ui.text('ui083')); return;
+      }
+      state.requestId = null; state.colorId = selected.id; persist();
+      status(!viewable ? ui.text('ui147')
         : job.mode === 'real' ? ui.text('ui148') : ui.text('ui149'));
       setPhase('ready', ui.text('ui150'));
-      if (availableResult(job)) status(`${job.colorId} · ${currentResult?.colorName || ''}`);
+      if (viewable) status(`${job.colorId} · ${currentResult?.colorName || ''}`);
       $('refresh-job').hidden = true;
       await history().catch(() => status(ui.text('ui151')));
+      busy = !sessionReady;
     } else if (job.status === 'failed') {
-      state.requestId = null; state.colorId = selected.id; persist(); busy = false; status(job.error || ui.text('ui152'));
+      state.requestId = null; state.colorId = selected.id; persist(); busy = false;
       setPhase('failed', ui.text('ui153'), 'error'); $('refresh-job').hidden = true;
+      status(job.error || ui.text('ui152'));
     } else {
       setPhase('unknown', job.persistenceStatus === 'failed' ? ui.text('ui154') : ui.text('ui155'), 'error');
       status(job.error || ui.text('ui156'));
@@ -1049,8 +1115,8 @@ async function watch(job) {
   finally { generationProgress.stop(); polling = false; $('processing').hidden = true; controls(); }
 }
 async function recover() {
-  if (polling) return;
-  busy = true; controls();
+  if (polling || recovering) return;
+  recovering = true; busy = true; controls();
   setPhase('processing', ui.text('ui159'));
   try {
     if (state.safetyCheck) {
@@ -1061,14 +1127,16 @@ async function recover() {
     const job = state.requestId
       ? await request(`/api/submissions/${state.requestId}`)
       : state.jobId ? await request(`/api/jobs/${state.jobId}`) : null;
+    if (job && (state.jobId && job.id !== state.jobId || state.uploadId && job.uploadId !== state.uploadId)) {
+      throw new Error(ui.text('ui193'));
+    }
     if (job) await watch(job);
     else { busy = false; photoReady(); controls(); }
   } catch (error) {
     $('refresh-job').hidden = false;
     setPhase('unknown', ui.text('ui141'), 'error');
     status(apiErrorMessage(error.code, ui.text('ui160')));
-    controls();
-  }
+  } finally { recovering = false; controls(); }
 }
 $('refresh-job').onclick = recover;
 $('history-refresh').onclick = async () => { try { await history(); } catch { /* history() already clears unsafe comparison state */ } };
@@ -1243,6 +1311,7 @@ async function selectVehicleFile(input) {
     const roundTripMs = performance.now() - operation.sentAt;
     await post(`/api/uploads/${next.id}/select`, {});
     if (!current()) return;
+    config.selectedUploadId = next.id;
     photoRevision++;
     resetHistory();
     uploadStarted = operation.started;
@@ -1269,19 +1338,19 @@ async function selectVehicleFile(input) {
 $('file').onchange = () => selectVehicleFile($('file'));
 $('camera-file').onchange = () => selectVehicleFile($('camera-file'));
 $('generate').onclick = async () => {
-  if (initializing || adapter.cloud && !sessionReady || busy || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || state.colorId && state.colorId !== selected.id) return;
+  if (initializing || adapter.cloud && !sessionReady || busy || hasPendingSubmission() || !upload || !selected || !canGenerateColor(config, selected, adapter.cloud) || state.colorId && state.colorId !== selected.id) return;
   if (!familyStore.read(upload.id).canGenerate) { controls(); return; }
   const input = { uploadId: upload.id, colorId: selected.id, requestId: crypto.randomUUID(), mode: config.mode };
   busy = true; controls(); $('color-dialog').close(); generationStage(1, input);
   try {
-    // Owner-protected GET before every NEW confirmation / submission. Existing
-    // requestId recovery continues through recover(), without this new-work gate.
-    if (adapter.cloud && config.mode === 'real') {
-      await refreshRealState(); await refreshCatalog();
-      if (!canGenerateColor(config, selected, true)) { busy = false; controls(); showProblem(ui.text('ui176')); return; }
+    // The confirmation endpoint verifies the chosen color against the current
+    // release. Do not fetch the whole catalog to validate a single selection.
+    const [freshFamily] = await Promise.all([refreshFamily({ forGeneration: true }), refreshRealState()]);
+    if (hasPendingSubmission()) { busy = true; controls(); return; }
+    if (!freshFamily || !sessionReady || upload?.id !== input.uploadId || selected?.id !== input.colorId
+      || !familyStore.read(input.uploadId).canGenerate || !canGenerateColor(config, selected, adapter.cloud)) {
+      busy = !sessionReady; controls(); showProblem(ui.text('ui176')); return;
     }
-    await refreshFamily({ forGeneration: true });
-    if (state.requestId || state.safetyCheck || !familyStore.read(input.uploadId).canGenerate) { busy = Boolean(state.requestId || state.safetyCheck); controls(); return; }
     if (config.mode === 'real') {
       setPhase('confirming', ui.text('ui177'));
       const confirmation = await post('/api/confirmations', input);
@@ -1328,27 +1397,34 @@ $('generate').onclick = async () => {
     setPhase('processing', config.mode === 'real' ? ui.text('ui189') : ui.text('ui190'));
     $('refresh-job').hidden = false; status(ui.text('ui191'));
     const job = await post('/api/jobs', input);
-    generationStage(2, job); await watch(job);
+    if (job.requestId !== input.requestId || job.uploadId !== input.uploadId || job.colorId !== input.colorId) {
+      throw new Error(ui.text('ui193'));
+    }
+    await watch(job);
   } catch (error) {
+    generationProgress.stop();
     if (adapter.cloud && !sessionReady && state.requestId) {
       busy = true; $('refresh-job').hidden = false; setPhase('unknown', ui.text('ui192'), 'error'); status(error.message); return;
     }
     if (error.code === 'request-conflict') {
       busy = true; $('refresh-job').hidden = false; setPhase('unknown', ui.text('ui193'), 'error'); status(error.message); return;
     }
-    if (error.status === 409 && !['generation-cutoff', 'family-review-required'].includes(error.code)) {
+    // A POST response lost during an app switch or disconnect may still have
+    // committed. Resolve only the saved requestId, never resend either POST.
+    if (adapter.cloud && state.requestId === input.requestId && !(error.status >= 400 && error.status < 500)) {
+      await waitUntilActive();
+      await recover(); return;
+    }
+    if (error.status === 409 && !['generation-cutoff', 'family-review-required', 'queue-full'].includes(error.code)) {
       try {
         const { jobs } = await request('/api/jobs/active');
-        if (jobs.length) {
-          state = { uploadId: jobs[0].uploadId, requestId: jobs[0].requestId, jobId: jobs[0].id, colorId: jobs[0].colorId }; persist();
-          await recover(); return;
-        }
+        if (jobs.length) { await restoreActive(jobs[0]); return; }
       } catch {
         state.safetyCheck = true; persist(); busy = true; $('refresh-job').hidden = false;
         setPhase('unknown', ui.text('ui141'), 'error'); status(ui.text('ui142')); return;
       }
     }
-    if (error.status && error.status < 500) { state.requestId = null; persist(); busy = false; }
+    if (error.status >= 400 && error.status < 500) { state.requestId = null; persist(); busy = false; $('refresh-job').hidden = true; }
     else if (!state.requestId) busy = false;
     setPhase(busy ? 'unknown' : 'failed', busy ? ui.text('ui194') : ui.text('ui195'), 'error');
     status(error.status ? error.message : ui.text('ui196'));
@@ -1374,7 +1450,7 @@ try {
   if ([...query.keys()].some(key => !['color', 'colors'].includes(key) && !/^utm_[a-z0-9_]+$/i.test(key))) throw new Error(ui.text('ui199'));
   // Preserve every color occurrence so duplicate/mixed color parameters still fail server validation.
   const colorQuery = new URLSearchParams([...query].filter(([key]) => ['color', 'colors'].includes(key)));
-  const nextConfig = await adapter.initialize(request, colorQuery, { createSession,
+  const { photos: initialPhotos, ...nextConfig } = await adapter.initialize(request, colorQuery, { createSession, loadPhotos: recent,
     allowDefaultColor: integratedWorkbench, allowGuest: !resume && configuredAdapter === 'cloud-browser' && !hasPendingSubmission() });
   if (serial !== initializationSerial) return;
   config = { ...nextConfig, colors: mergePublicColors(nextConfig.colors) }; sessionReady = true; $('session-actions').hidden = true;
@@ -1420,19 +1496,18 @@ try {
     const imported = await post('/api/legacy-claim', { claim });
     state = { uploadId: imported.uploadId, colorId: selected.id }; persist();
   }
-  const photos = await recent();
+  const photos = initialPhotos || await recent();
   const active = photos.activeJobs?.find(job => job.requestId === state.requestId)
     || ((!adapter.cloud || !state.requestId) ? photos.activeJobs?.[0] : null);
   if (active) {
-    state = { uploadId: active.uploadId, colorId: active.colorId, requestId: active.requestId, jobId: active.id }; persist();
-    await selectPhoto(active.uploadId, { knownJob: active }); finishPhotoEntry(); await recover();
+    await restoreActive(active);
   } else if (state.requestId || state.jobId && !state.colorId) {
     // An interrupted POST response is still queried once; never automatically POST.
     const pendingId = state.uploadId;
     if (photos.uploads.some(item => item.id === pendingId)) {
-      setUpload(pendingId); await history().catch(() => {});
-    } else { clearPhoto(); state.uploadId = null; persist(); }
-    finishPhotoEntry(); await recover();
+      setUpload(pendingId);
+    } else { clearPhoto(); persist(); }
+    finishPhotoEntry(); void recover();
   } else {
     const unavailable = photos.selectionUnavailable || state.uploadId && !photos.uploads.some(item => item.id === state.uploadId);
     const hinted = photos.uploads.find(item => item.id === photos.selectedUploadId)
@@ -1443,7 +1518,7 @@ try {
   }
   // Keep the private placeholder until a recovered image can actually be drawn.
   // decode() reuses the existing protected IMG request; it never fetches a copy.
-  if (upload && !$('preview').hidden) await $('preview').decode().catch(() => {});
+  if (!hasPendingSubmission() && upload && !$('preview').hidden) await $('preview').decode().catch(() => {});
   finishPhotoEntry();
   if (!hasPendingSubmission() && state.colorId !== selected.id) { state.colorId = selected.id; persist(); }
   controls();
@@ -1471,16 +1546,18 @@ await initializeWorkbench();
 // Resuming never creates a new anonymous Owner or replays a paid submission.
 let lastResume = -Infinity;
 async function resumeWorkbench() {
-  if (initializing || performance.now() - lastResume < 1500) return;
+  if (initializing || document.hidden || navigator.onLine === false || performance.now() - lastResume < 1500) return;
   lastResume = performance.now();
   if (adapter.cloud && !sessionReady) return initializeWorkbench({ resume: true });
-  return refreshFamily({ invalidate: true });
+  if (!upload && state.requestId && !polling && !recovering) return initializeWorkbench({ resume: true });
+  await refreshFamily({ invalidate: true });
+  if (sessionReady && hasPendingSubmission() && phase === 'unknown') await recover();
 }
 // Only existing owner-protected reads; no new Family HTTP endpoint or writes.
 let lastFamilyRefresh = performance.now();
 let clockWasFresh = serverClock.read().fresh;
 window.setInterval(() => {
-  if (!upload || document.visibilityState === 'hidden') return;
+  if (!upload || document.visibilityState === 'hidden' || navigator.onLine === false) return;
   controls();
   const timing = serverClock.read(), family = familyStore.read(upload.id);
   const lostFreshness = clockWasFresh && !timing.fresh; clockWasFresh = timing.fresh;
@@ -1490,14 +1567,14 @@ window.setInterval(() => {
   }
 }, 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { resetTimeContext('page-hidden'); if (upload) familyStore.suspend(upload.id); controls(); }
+  if (document.visibilityState === 'hidden') { generationProgress.stop(); resetTimeContext('page-hidden'); if (upload) familyStore.suspend(upload.id); controls(); }
   else void resumeWorkbench();
 });
 window.addEventListener('focus', () => { void resumeWorkbench(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void resumeWorkbench(); });
-window.addEventListener('pagehide', () => { resetTimeContext('page-hidden'); controls(); });
+window.addEventListener('online', () => { lastResume = -Infinity; void resumeWorkbench(); });
+window.addEventListener('pagehide', () => { generationProgress.stop(); resetTimeContext('page-hidden'); controls(); });
 window.addEventListener('offline', () => { resetTimeContext('network-offline'); controls(); });
-window.addEventListener('online', () => { void resumeWorkbench(); });
 window.addEventListener('storage', event => { if (event.key === STORAGE || event.key === null) { sessionContext++; closeLightbox({ restoreFocus: false }); clearPreparedShare(); void refreshFamily({ invalidate: true }); } });
 $('family-refresh').onclick = () => refreshFamily({ invalidate: true });
 
@@ -1590,7 +1667,13 @@ async function refreshRealState() {
  $('mode-title').textContent = config.realEnabled ? ui.text('ui218') : ui.text('ui219');
  controls();
 }
-if (configuredAdapter === 'cloud-browser') { window.setInterval(()=>{void refreshRealState()},15000); window.addEventListener('focus',()=>{void refreshRealState()}); }
+if (configuredAdapter === 'cloud-browser') {
+  const refreshWhileIdle = () => {
+    if (!busy && !document.hidden && navigator.onLine !== false) void refreshRealState();
+  };
+  window.setInterval(refreshWhileIdle, 15000);
+  window.addEventListener('focus', refreshWhileIdle);
+}
 
 function renderSelectedColor() {
   const card = consumerColorText(selected);
@@ -1632,14 +1715,23 @@ async function refreshCatalog() {
 }
 $('catalog-refresh').onclick = async () => {
   if (busy || hasPendingSubmission()) return;
-  try { await refreshCatalog(); await refreshRealState(); controls(); }
+  try { await Promise.all([refreshCatalog(), refreshRealState()]); controls(); }
   catch { showProblem(ui.text('ui245')); }
 };
 
 function generationStage(number, job) {
   const titles = ui.messages.generationStages;
   const stage = generationProgress.update(number, job);
-  $('processing').hidden = false; $('processing-title').textContent = titles[stage-1];
+  const queued = stage === 2 && job.processingStage === 'queued';
+  $('processing').hidden = false;
+  const title = queued ? ui.messages.queueTitle : titles[stage-1];
+  if ($('processing-title').textContent !== title) $('processing-title').textContent = title;
+  $('queue-notice').hidden = !queued;
+  if (queued) {
+    const message = ui.messages.queueAhead(job.queueAhead);
+    if ($('queue-ahead').textContent !== message) $('queue-ahead').textContent = message;
+    if (!$('queue-return').textContent) $('queue-return').textContent = ui.messages.queueReturn;
+  }
 }
 function renderCarousel() {
   const jobs = orderedResults(historyJobs.values()), index = showingOriginal ? 0 : jobs.findIndex(j=>j.id===currentResult?.id)+1;

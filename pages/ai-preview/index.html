@@ -14,7 +14,14 @@ ai_workbench: true
 {% include ai-public-catalog.html %}
 <script>
   // Select the initial shell before decorative images or workbench code load.
-  if (new URLSearchParams(location.search).has('color') || new URLSearchParams(location.search).has('colors')) {
+  // A pending request opens the workbench directly. No private state is
+  // displayed until the API has verified the existing Session and Owner.
+  let resumeJob = false;
+  try {
+    const pending = JSON.parse(localStorage.getItem('aks-cloud-mock-job-v1'));
+    resumeJob = /^[a-f0-9-]{36}$/i.test(pending?.requestId);
+  } catch { /* Unavailable local storage is not evidence of a job. */ }
+  if (resumeJob || new URLSearchParams(location.search).has('color') || new URLSearchParams(location.search).has('colors')) {
     document.getElementById('ai-start').hidden = true;
     document.getElementById('ai-workbench').hidden = false;
   }
