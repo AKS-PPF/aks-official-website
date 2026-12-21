@@ -6,6 +6,7 @@ const idPattern = /^[a-fA-F0-9-]{36}$/;
 function validCloudJob(job, real = false) {
   return job && idPattern.test(job.id) && idPattern.test(job.requestId) && idPattern.test(job.uploadId)
     && (job.mode === 'mock' && cloudColorIds.includes(job.colorId) || real && job.mode === 'real' && /^GTPU-\d{4}$/.test(job.colorId))
+    && (job.processingStage !== 'queued' || Number.isSafeInteger(job.queueAhead) && job.queueAhead >= 0)
     && ['processing', 'success', 'failed', 'unknown'].includes(job.status);
 }
 
@@ -36,28 +37,28 @@ export function createApiAdapter(kind = 'local') {
       }
       if (path === '/api/uploads' && method === 'GET' && !Array.isArray(data?.uploads)) throw new Error('照片清單回應無法確認。');
     },
-    async initialize(request, colorQuery, { createSession = false, allowGuest = false, allowDefaultColor = false } = {}) {
+    async initialize(request, colorQuery, { createSession = false, allowGuest = false, allowDefaultColor = false, loadPhotos } = {}) {
       if (!cloud) return request('/api/config' + (colorQuery.size ? '?' + colorQuery.toString() : ''));
       const choices = [...colorQuery.values()];
       const defaultEntry = browser && allowDefaultColor && colorQuery.size === 0;
       if (!defaultEntry && (colorQuery.size !== 1 || !colorQuery.has('color')
         || !(cloudColorIds.includes(choices[0]) || browser && /^GTPU-\d{4}$/.test(choices[0])))) throw new Error('請指定單一有效色號；Mock 僅接受 MOCK-RED、MOCK-BLUE 或 MOCK-GRAY。');
-      if (createSession) validCloudSession(await request('/api/session', { method: 'POST' }));
       let sessionData;
-      try { sessionData = await request('/api/session'); } catch(error) {
-        if (!allowGuest || error.status !== 401) throw error;
+      try { sessionData = await request('/api/session', createSession ? { method: 'POST' } : {}); } catch(error) {
+        if (createSession || !allowGuest || error.status !== 401) throw error;
         sessionData = await request('/api/session', { method: 'POST' });
       }
       const selectedUploadId = validCloudSession(sessionData);
-      // Only after the existing Session is verified. Adopt neither response
-      // until both protected reads succeed; all mutation ordering is unchanged.
-      const [runtime, data] = await Promise.all([request('/api/config'), request('/api/colors')]);
+      // Start independent, owner-scoped reads together only after authentication.
+      const [runtime, data, photos] = await Promise.all([
+        request('/api/config'), request('/api/colors'), loadPhotos?.({ selectedUploadId }),
+      ]);
       if (browser && runtime?.mode === 'real') {
         if (typeof runtime.realEnabled !== 'boolean' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(runtime.serverTime || '')) throw new Error('Real 設定或指定色號無法確認。');
         const catalog = normalizeRealCatalog(data);
         const selectedColorId = defaultEntry ? catalog.colors[0].id : choices[0];
         if (!catalog.colors.some(color => color.id === selectedColorId)) throw new Error('指定色號不存在於目前色庫。');
-        return { ...catalog, mode: 'real', realEnabled: runtime.realEnabled, manualStop: true, selectedUploadId,
+        return { ...catalog, mode: 'real', realEnabled: runtime.realEnabled, manualStop: true, selectedUploadId, photos,
           selectedColorId, maxUploadBytes: 25 * 1024 * 1024,
           uploadCapabilities: { maxInputBytes: 25 * 1024 * 1024, maxPixels: 40_000_000, maxDimension: 16000 } };
       }
@@ -69,7 +70,7 @@ export function createApiAdapter(kind = 'local') {
         || data.colors.some(color => !cloudColorIds.includes(color.id) || color.synthetic !== true)) throw new Error('Cloud Mock 合成色庫回應無法確認。');
       const selected = defaultEntry ? data.colors[0] : data.colors.find(color => color.id === choices[0]);
       if (!selected) throw new Error('指定色號不存在於目前色庫。');
-      return { mode: 'mock', selectedUploadId, selectedColorId: selected.id, maxUploadBytes: 25 * 1024 * 1024,
+      return { mode: 'mock', selectedUploadId, photos, selectedColorId: selected.id, maxUploadBytes: 25 * 1024 * 1024,
         uploadCapabilities: { maxInputBytes: 25 * 1024 * 1024, maxPixels: 40_000_000, maxDimension: 16000 },
         colors: data.colors.map(color => ({ id: color.id, name: color.name || color.id, synthetic: true, generationReady: true,
           series: 'Cloud Mock', material: '合成測試', referenceStatus: 'synthetic', imageUrl: null })) };

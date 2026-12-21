@@ -46,6 +46,12 @@
   background:#171717;color:#ddd;
 }
 #ai-workbench #photo-entry-loader .spinner { width:24px;height:24px;margin:0; }
+#ai-workbench #processing:has(#queue-notice:not([hidden])) {
+  padding:8px;
+  justify-content:safe center;
+  overflow-y:auto;
+}
+#ai-workbench #queue-notice { margin:8px 0 0; line-height:1.5; color:#eee; }
 @media (prefers-reduced-motion:reduce) {
   .ai-integrated-page.ai-workbench-active { --aks-header-slide:0s; }
 }
