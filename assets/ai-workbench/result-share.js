@@ -31,7 +31,11 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
     if (![137,80,78,71,13,10,26,10].every((byte, i) => signature[i] === byte)) throw Error('share-file-invalid');
     return blob;
   }
-  function prepare(context, { retry = false } = {}) {
+  async function readPng(path, signal) {
+    const response = await fetchResult(path, { signal, cache: 'no-store' });
+    return boundedBlob(response, signal);
+  }
+  function prepare(context, { retry = false, displayPng = null } = {}) {
     if (!context || !isCurrent(context) || typeof FileType !== 'function') { clear(); return Promise.resolve(false); }
     const previous = current(context.key);
     if (previous && !(retry && previous.state === 'failed')) return previous.promise;
@@ -40,8 +44,8 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
     entry = item;
     item.promise = (async () => {
       try {
-        const response = await fetchResult(context.path, { signal: item.controller.signal, cache: 'no-store' });
-        const blob = await boundedBlob(response, item.controller.signal);
+        // The currently decoded preview has already passed the same readPng checks.
+        const blob = displayPng || await readPng(context.path, item.controller.signal);
         if (entry !== item || !isCurrent(context) || item.controller.signal.aborted) return false;
         item.file = new FileType([blob], context.filename, { type: 'image/png' });
         item.readyAt = now(); item.prepareMs = item.readyAt - item.startedAt; item.state = 'ready';
@@ -81,5 +85,5 @@ export function createResultShare({ fetchResult, isCurrent, now = () => performa
       return share(context.key, navigator);
     }) };
   }
-  return { prepare, share, shareFromClick, clear, state(key) { return current(key)?.state || 'empty'; } };
+  return { readPng, prepare, share, shareFromClick, clear, state(key) { return current(key)?.state || 'empty'; } };
 }
