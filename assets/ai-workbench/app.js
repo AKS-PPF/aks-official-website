@@ -72,17 +72,51 @@ let phase = 'loading';
 const pageId = crypto.randomUUID();
 let uploadStarted, generationStarted, generationRequestId;
 const measured = new Set();
-let errorFocus, lastError = '';
+let errorFocus, lastError = '', guardController;
 function showProblem(text) {
   const dialog = $('problem-dialog');
   if (!dialog || lastError === text && dialog.open) return;
-  lastError = text; $('problem-message').textContent = text;
+  guardController?.abort();
+  const title = $('problem-title').querySelector('span');
+  const daily = text === ui.messages.dailyFull;
+  title.textContent = daily ? ui.messages.dailyFull : text === ui.messages.guardRequired ? ui.messages.guardTitle : ui.text('ui312');
+  lastError = text; $('problem-message').textContent = daily ? ui.messages.dailyReset : text;
   if (!dialog.open) { errorFocus = document.activeElement; if (typeof dialog.showModal === 'function') dialogs.open(dialog); else dialog.setAttribute('open', ''); }
 
 }
 $('problem-close').onclick = () => { $('problem-dialog').close(); errorFocus?.focus?.(); };
 $('problem-x').onclick = () => $('problem-close').click();
-$('problem-dialog').onclose = () => dialogs.focus(errorFocus);
+$('problem-dialog').onclose = () => {
+  if (!$('problem-dialog').open) guardController?.abort();
+  dialogs.focus(errorFocus);
+};
+// Keep challenge loading off the initial paint and the normal payment path.
+// Verification has no access to the vehicle file, confirmation or job payload.
+async function verifyIfRequired(error, nextStep) {
+  if (adapter.kind !== 'cloud-browser' || error.status !== 429 || error.code !== 'challenge-required'
+    || lastError !== ui.messages.guardRequired || !$('problem-dialog').open || guardController) return;
+  const controller = new AbortController();
+  guardController = controller;
+  const host = document.createElement('div');
+  $('problem-message').after(host);
+  const update = text => {
+    for (const id of ['problem-message', 'status', 'photo-error']) {
+      if ($(id).textContent === ui.messages.guardRequired) $(id).textContent = text;
+    }
+  };
+  const timer = setTimeout(() => controller.abort(), 120000);
+  controller.signal.addEventListener('abort', () => {
+    clearTimeout(timer); host.remove(); guardController = null;
+    update(ui.messages.guardFailed);
+  }, { once: true });
+  try {
+    const { verifyVisitor } = await import('./verify-visitor.js');
+    if (controller.signal.aborted) return;
+    await verifyVisitor(host, error.siteKey, controller.signal);
+    if (!controller.signal.aborted) update(nextStep);
+  } catch { if (!controller.signal.aborted) update(ui.messages.guardFailed); }
+  finally { controller.abort(); }
+}
 function status(text) { $('status').textContent = text; if (['failed', 'unknown'].includes(phase)) showProblem(text); }
 function setPhase(next, title, tone = 'neutral') {
   phase = next;
@@ -294,6 +328,10 @@ function apiErrorMessage(code, fallback = ui.text('ui036')) {
     'browser-real-disabled': ui.text('ui043'),
     'real-busy': ui.text('ui044'),
     'queue-full': ui.messages.queueFull,
+    'daily-paid-limit': ui.messages.dailyFull,
+    'staging-limit': ui.messages.sessionFull,
+    'temporary-cooldown': ui.messages.cooldown,
+    'challenge-required': ui.messages.guardRequired,
     'real-policy-closed': ui.text('ui045'),
     'rate-limited': ui.text('ui046'),
     'confirmation-invalid': ui.text('ui047'),
@@ -304,6 +342,7 @@ function apiErrorMessage(code, fallback = ui.text('ui036')) {
 }
 function uploadErrorMessage(error) {
   const code = error.code;
+  if (code === 'staging-limit') return ui.messages.uploadFull;
   const message = apiErrorMessage(code, ''); if (message) return message;
   if (['image-pixels-exceeded'].includes(code)) return ui.text('ui052');
   if (code === 'image-output-too-large') return ui.text('ui053');
@@ -368,6 +407,9 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const code = apiErrorCode(data), error = new Error(apiErrorMessage(code, typeof data?.error === 'string' ? data.error : undefined));
     error.status = response.status; error.code = code;
+    if (current && response.status === 429 && code === 'challenge-required' && path === '/api/confirmations') {
+      error.siteKey = data.error?.siteKey;
+    }
     const checkingJob = polling && method === 'GET' && path.startsWith('/api/jobs/');
     const submitting = path === '/api/jobs' && method === 'POST';
     if (!checkingJob && !submitting && !(path === '/api/session' && initializing) && !path.startsWith('/api/admin/')) showProblem(error.message);
@@ -1462,6 +1504,7 @@ async function selectVehicleFile(input) {
     const message = operation.sentAt === undefined ? error.message : uploadErrorMessage(error);
     setPhase('failed', ui.text('ui175'), 'error'); status(message);
     $('photo-error').textContent = message; $('photo-error').hidden = false;
+    void verifyIfRequired(error, ui.messages.guardUpload);
     $('photo-error').focus({ preventScroll: true }); $('photo-error').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } finally {
     releasePreparedPhoto(operation);
@@ -1561,6 +1604,7 @@ $('generate').onclick = async () => {
     else if (!state.requestId) busy = false;
     setPhase(busy ? 'unknown' : 'failed', busy ? ui.text('ui194') : ui.text('ui195'), 'error');
     status(error.status ? error.message : ui.text('ui196'));
+    if (!busy) void verifyIfRequired(error, ui.messages.guardGenerate);
   } finally { if (!polling) { generationProgress.stop(); $('processing').hidden = true; } controls(); }
 };
 async function initializeWorkbench({ createSession = false, resume = false } = {}) {

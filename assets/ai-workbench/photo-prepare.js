@@ -653,7 +653,9 @@ export function sendPhoto(blob, { token, signal, onStage = () => {}, onResponse 
       catch { const error = new Error('服務回應無法確認，請查詢自己的最近照片。'); error.status = xhr.status; done(reject, error); return; }
       if (xhr.status < 200 || xhr.status >= 300) {
         const error = new Error(typeof data?.error === 'string' ? data.error : '照片上傳失敗。');
-        error.status = xhr.status; error.code = data?.code || (typeof data?.error === 'string' ? data.error : data?.error?.code); done(reject, error);
+        error.status = xhr.status; error.code = data?.code || (typeof data?.error === 'string' ? data.error : data?.error?.code);
+        if (xhr.status === 429 && error.code === 'challenge-required') error.siteKey = data.error?.siteKey;
+        done(reject, error);
       } else {
         onResponse(data, { ok: true, json: /^application\/json(?:\s*;|$)/i.test(xhr.getResponseHeader?.('Content-Type') || '') });
         done(resolve, data);
