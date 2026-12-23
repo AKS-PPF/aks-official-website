@@ -1,6 +1,14 @@
 /* Shell integration only; the pinned workbench owns its internal typography. */
 .ai-integrated-page { --aks-native-header-height:68px; --aks-active-header-height:var(--aks-native-header-height); }
-.ai-integrated-page > main { padding-top:var(--aks-native-header-height)!important; }
+/* Full-screen hero under the native header, then the fixed workbench. */
+body.ai-integrated-page {
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+}
+.ai-integrated-page > main { padding-top:0!important; }
+.ai-integrated-page > footer { display:none; }
 .ai-integrated-page #ai-workbench {
   top:calc(var(--visual-top, 0px) + var(--aks-active-header-height));
   height:calc(var(--workbench-height, 100dvh) - var(--aks-active-header-height));
@@ -10,9 +18,6 @@
   z-index:1;
 }
 .ai-integrated-page #ai-workbench[hidden] { display:none!important; }
-.ai-integrated-page.ai-workbench-active { height:100dvh;overflow:hidden; }
-.ai-integrated-page.ai-workbench-active > main { padding-top:0!important; }
-.ai-integrated-page.ai-workbench-active > footer { display:none; }
 .ai-integrated-page.ai-workbench-active .aks-header { background:#050505; }
 @media (max-width:991.98px) {
   .ai-integrated-page.ai-workbench-active {
