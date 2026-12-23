@@ -1,7 +1,7 @@
 import { readdir, readFile, mkdir, writeFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-const commit='c78ca99e78b736edb183723d4728ff050485eb05', result={}, missing=[];
+const commit='70e3c2a7b9101d13f9f9dd8588db46983abd1e1f', result={}, missing=[];
 for(const name of (await readdir('_colors')).filter(f=>f.endsWith('.md')).sort()) {
  const text=await readFile(`_colors/${name}`,'utf8');
  const source=text.match(/^image_car:\s*"([^"\n]+)"/m)?.[1];
