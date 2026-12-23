@@ -16,14 +16,14 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  padding: max(calc(var(--aks-native-header-height) + 12px), 23.6dvh) 12.05vw 23.7dvh;
+  padding: max(calc(var(--aks-native-header-height) + 12px), 23.6dvh) 9.5vw 23.7dvh;
 }
 /* Keep the 4:5 image proportional. Anchor the grille independently of the text. */
 #ai-start .ai-start-hero-media {
   position: absolute;
   z-index: -2;
   top: calc(50% - min(6.65vw, 12.9dvh, 138px));
-  left: 58.8%;
+  left: 61.5%;
   transform: translate(-50%, -50%);
   width: min(79.5vw, 154dvh, 1650px);
   max-width: none;
@@ -38,8 +38,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #111 19%, rgba(17,17,17,.65) 25%, transparent 43%),
-    linear-gradient(180deg, rgba(17,17,17,.42), transparent 14%);
+  background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.32) 12%, transparent 28%,
+                transparent 72%, rgba(0,0,0,.28) 88%, rgba(0,0,0,.78)),
+    linear-gradient(90deg, #111 21%, rgba(17,17,17,.65) 27%, transparent 45%);
 }
 #ai-start .ai-start-eyebrow {
   display: flex;
@@ -147,7 +148,8 @@
   #ai-start .ai-start-hero-media {
     top: 50%;
     left: 50%;
-    width: min(116.7vw, 66dvh, 1260px);
+    width: min(124vw, 70.2dvh, 1340px);
+    opacity: .84;
     /* Fade from both photo edges into the same black as the page. */
     --portrait-mask: linear-gradient(180deg, transparent, rgba(0,0,0,.14) 5%, #000 18%, #000 82%, rgba(0,0,0,.14) 95%, transparent),
                      linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
