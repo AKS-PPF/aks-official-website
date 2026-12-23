@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-const sourceCommit = '38c88527bbb22c20224d1a0713d4808a1c796279';
+const sourceCommit = 'd8c4ce77d8ce1ad53b5820b875b7b06230383f03';
 const widths = [320, 640, 960];
 const cache = '.cache/color-originals';
 await mkdir(cache, { recursive: true });

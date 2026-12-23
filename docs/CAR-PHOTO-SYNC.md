@@ -5,7 +5,7 @@
 照片來源為 `AKS-PPF/color-ppf-car-images` 的 `main`。本輪鎖定
 `f6715ba1ec90c464065c066ee5c457f922bab6f6`，18 張公開照片均有對應色號與縮圖。
 補入 GTPU-0035、GTPU-0074、GTPU-0334；原有 GTPU-0133 保留。
-GTPU-0001 沿用特殊檔名 `test.png`，不以猜測的新檔名取代。
+GTPU-0001 原先使用 `test.png`。自照片庫 `70e3c2a` 已有正式檔名 `GTPU-0001.jpg`，後續同步固定採用此檔案。
 本輪只更新對應單色頁的 `image_car` 一行，未以正式分支整批覆蓋 staging。
 
 ## 可執行同步入口
