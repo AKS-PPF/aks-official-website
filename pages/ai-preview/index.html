@@ -21,7 +21,11 @@ ai_workbench: true
     const pending = JSON.parse(localStorage.getItem('aks-cloud-mock-job-v1'));
     resumeJob = /^[a-f0-9-]{36}$/i.test(pending?.requestId);
   } catch { /* Unavailable local storage is not evidence of a job. */ }
-  if (resumeJob || new URLSearchParams(location.search).has('color') || new URLSearchParams(location.search).has('colors')) {
+  // The workbench consumes the original color and entry only after Start.
+  const entryQuery = new URLSearchParams(location.search);
+  const fromColorCard = entryQuery.get('entry') === 'color-card';
+  const deepLink = entryQuery.has('color') || entryQuery.has('colors');
+  if (resumeJob || (deepLink && !fromColorCard)) {
     document.getElementById('ai-start').hidden = true;
     document.getElementById('ai-workbench').hidden = false;
   }

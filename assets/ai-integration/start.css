@@ -18,25 +18,27 @@
   justify-content: center;
   padding: var(--aks-native-header-height) 7% max(3vh, env(safe-area-inset-bottom));
 }
-#ai-start .ai-start-hero-media,
-#ai-start .ai-start-hero::before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
+/* Display the complete 4:5 photograph at most at its native size. */
 #ai-start .ai-start-hero-media {
+  position: absolute;
+  inset: 0 0 0 auto;
+  margin-block: auto;
   z-index: -2;
-  object-fit: cover;
-  object-position: 50% 65%;
+  width: min(100%, 80vh, 1200px);
+  width: min(100%, 80dvh, 1200px);
+  height: auto;
+  object-fit: scale-down;
+  mask-image: linear-gradient(to right, transparent, #000 24%);
+  pointer-events: none;
 }
 #ai-start .ai-start-hero::before {
   content: '';
+  position: absolute;
+  inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(3,4,6,.88), rgba(3,4,6,.58) 32%, transparent 73%),
-    linear-gradient(180deg, rgba(3,4,6,.88), transparent 30%, transparent 77%, rgba(3,4,6,.48));
+    linear-gradient(90deg, #050505 20%, rgba(5,5,5,.74) 37%, transparent 62%),
+    linear-gradient(180deg, rgba(5,5,5,.72), transparent 26%, transparent 85%, #050505);
 }
 #ai-start .ai-start-eyebrow {
   display: flex;
@@ -49,17 +51,24 @@
   line-height: 1.4;
   letter-spacing: .22em;
 }
-#ai-start .ai-start-eyebrow::before {
-  content: '';
-  width: 42px;
-  height: 2px;
-  background: #eb2734;
-  box-shadow: 0 0 10px rgba(224,36,49,.72);
-  animation: ai-start-pulse 3.6s ease-in-out infinite;
+#ai-start .ai-start-line {
+  position: relative;
+  overflow: hidden;
+  width: 80px;
+  height: 1px;
+  background: rgba(255,255,255,.15);
 }
-@keyframes ai-start-pulse {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
+#ai-start .ai-start-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: var(--ai-start-red);
+  animation: ai-start-sweep 2.5s cubic-bezier(.77,0,.175,1) infinite;
+}
+@keyframes ai-start-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
 }
 #ai-start h1 {
   margin: 0;
@@ -113,23 +122,24 @@
 /* Frame the car between the copy and the action on portrait screens. */
 @media (max-aspect-ratio: 1/1) {
   #ai-start .ai-start-hero {
-    align-items: center;
     justify-content: space-between;
-    text-align: center;
-    padding: max(calc(var(--aks-native-header-height) + 3dvh), 13dvh) 5% max(8dvh, calc(env(safe-area-inset-bottom) + 18px));
+    padding: max(calc(var(--aks-native-header-height) + 3dvh), 13dvh) 7% max(8dvh, calc(env(safe-area-inset-bottom) + 18px));
   }
-  #ai-start .ai-start-hero-media { object-position: 65% 50%; }
+  #ai-start .ai-start-hero-media {
+    inset: 0;
+    margin: auto;
+    mask-image: linear-gradient(180deg, transparent, #000 18%, #000 85%, transparent);
+  }
   #ai-start .ai-start-hero::before {
-    background: linear-gradient(180deg, rgba(3,4,6,.62), rgba(3,4,6,.46) 27%, transparent 49%, transparent 71%, rgba(3,4,6,.84));
+    background: linear-gradient(180deg, rgba(5,5,5,.8), rgba(5,5,5,.52) 26%, transparent 43%, transparent 73%, rgba(5,5,5,.6));
   }
   #ai-start .ai-start-eyebrow {
-    justify-content: center;
     gap: 12px;
     font-size: clamp(10px, 2.5vw, 13px);
     margin-bottom: clamp(10px, 1.8dvh, 22px);
   }
-  #ai-start .ai-start-eyebrow::before { width: 26px; }
-  #ai-start h1 { font-size: clamp(28px, 9.3vw, 58px); text-indent: .48em; }
+  #ai-start .ai-start-line { width: 60px; }
+  #ai-start h1 { font-size: clamp(28px, 9.3vw, 58px); }
   #ai-start .ai-start-description {
     margin-top: clamp(12px, 2dvh, 24px);
     font-size: clamp(13px, 3.7vw, 18px);
@@ -149,7 +159,7 @@
   #ai-start #ai-start-button { margin-top: 5dvh; min-height: 44px; padding: 10px 20px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #ai-start .ai-start-eyebrow::before { animation: none; }
+  #ai-start .ai-start-line::before { animation: none; }
   #ai-start #ai-start-button { transition: none; }
   #ai-start #ai-start-button:is(:hover, :active) { transform: none; }
 }
