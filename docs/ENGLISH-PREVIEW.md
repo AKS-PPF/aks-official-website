@@ -14,10 +14,9 @@ The fixed entry is [the English home page](https://en-preview.aks-official-stagi
 - The GL-75, GL-75PRO, MA-75 and SR-75 pages live under `en/products/tpu-*/`. Their front matter supplies model information, photos and feature keys to `_layouts/en-film.html` and `_data/en_film_features.yml`. Specifications follow the corresponding Chinese pages. Regional warranties, dealer coverage and public AI generation are outside this preview.
 - Each English page sets `lang: en`, a title and a description. Edit navigation in `_data/locales.yml`. Add existing static page pairs to `_data/translations.yml` for reciprocal language links and hreflang. Leave unpaired regional pages out.
 - `_plugins/english_colors.rb` builds `/en/colors/<code>/` from each published, visible `_colors` document with an English name. The generator gives both pages a matching language link and passes the original document to `_layouts/color-single.html`. Add new colors to the original collection only. The catalog and home gallery use those generated links.
-- Both catalogs share `_includes/color-catalog.html`, the thumbnail manifests and `_data/color_ui.yml`. Verified vehicle photos come first in the original order. Cards load in groups of 16 and request the vehicle image on switching.
-- At the phase two snapshot, 399 colors have English names and 18 have verified installations. The following GTPU codes have no source swatch in the image set. Their English pages retain the code and name with an unavailable notice until the source and thumbnail manifest are updated.
-
-  `0096`, `0107`, `0307`, `0360`, `0374`, `0378`, `0394`, `0423`, `0472`, `0481`.
+- Both catalogs share `_includes/color-catalog.html`, the vehicle photo manifest and `_data/color_ui.yml`. Verified vehicle photos come first in the original order. Cards load in groups of 16 and request the vehicle image on switching.
+- English artwork lives in `assets/en-color-cards/aks_colorppf_GTPU-XXXX.webp`. Replace or add a square WebP with the exact code, then run `npm run build:staging`. This generates the English manifest and 320, 640 and 960 px WebPs before Jekyll runs. Commit only the original artwork. For direct Jekyll builds, first run `node scripts/en-color-thumbnails.mjs`.
+- Detail pages and the lightbox use the submitted English originals. Of the 399 colors, 397 have English artwork. GTPU-0472 and GTPU-0481 retain the unavailable notice. Chinese artwork and AI references are maintained independently.
 
 ## Before any future production release
 

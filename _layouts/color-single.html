@@ -441,7 +441,11 @@ layout: default
                 <button type="button" class="aks-nav-btn aks-next" id="btnNext" aria-label="{{ color_ui.next }}"><i class="fa-solid fa-chevron-right"></i></button>
 
                 {% capture default_swatch %}https://cdn.jsdelivr.net/gh/AKS-PPF/color-ppf-images@main/aks_colorppf_{{ color_data.code }}.jpg{% endcapture %}
-                {% assign swatch_image = color_data.image | default: default_swatch | strip %}
+                {% if page.lang == 'en' %}
+                  {% assign swatch_image = page.image | relative_url %}
+                {% else %}
+                  {% assign swatch_image = color_data.image | default: default_swatch | strip %}
+                {% endif %}
                 {% assign car_image = color_data.image_car | default: "" | strip %}
                 {% assign car_image_version = site.data.car_thumbnails[color_data.code].sourceBlobSha %}
                 <div id="aks-gallery-slider" class="aks-gallery-slider" aria-label="{{ display_name | escape }} — {{ color_ui.gallery }}">
@@ -450,7 +454,7 @@ layout: default
                             {% if page.swatch_available == false %}
                             <div class="aks-missing-swatch" role="img" aria-label="{{ display_name | escape }}: {{ color_ui.no_swatch }}">{{ color_ui.no_swatch }}</div>
                             {% else %}
-                            <img src="{{ swatch_image }}?v={{ site.time | date: '%s' }}"
+                            <img src="{{ swatch_image }}{% unless page.lang == 'en' %}?v={{ site.time | date: '%s' }}{% endunless %}"
                                 class="aks-main-swatch-img" 
                                 alt="AKS {{ display_name | escape }} ({{ color_data.code }}) — {{ color_ui.swatch }}">
                             {% endif %}
