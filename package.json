@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:staging": "node scripts/build-staging.mjs",
+    "build:staging": "node scripts/en-color-thumbnails.mjs && node scripts/build-staging.mjs",
     "thumbnails": "node scripts/color-thumbnails.mjs && node scripts/car-thumbnails.mjs"
   },
   "devDependencies": {

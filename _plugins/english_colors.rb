@@ -7,7 +7,7 @@ module AKS
     priority :high
 
     def generate(site)
-      swatches = site.data.fetch("color_thumbnails")
+      swatches = site.data.fetch("en_color_thumbnails")
       site.collections.fetch("colors").docs.each do |color|
         data = color.data
         next unless color.write? && data["show_page"] == true
@@ -16,7 +16,7 @@ module AKS
         name = data["title_en"].to_s.strip
         next if name.empty?
 
-        swatch = swatches.key?(code)
+        swatch = swatches[code]
         page = Jekyll::PageWithoutAFile.new(site, site.source, "en/colors/#{code}", "index.html")
         page.content = ""
         page.data.merge!(
@@ -24,12 +24,17 @@ module AKS
           "lang" => "en",
           "color_code" => code,
           "color_data" => color.to_liquid,
-          "swatch_available" => swatch,
+          "swatch_available" => !swatch.nil?,
           "title" => "#{code} #{name} Color PPF",
           "description" => description(data, swatch)
         )
         # Never use a missing swatch or a different color's photo as the share image.
-        page.data["image"] = "https://aks-ppf.github.io/images/ui/products/COLOR-PPF-HERO-BN.png" unless swatch
+        if swatch
+          original = swatch.fetch("original")
+          page.data["image"] = "#{original.fetch('path')}?v=#{original.fetch('sha256')[0, 16]}"
+        else
+          page.data["image"] = "https://aks-ppf.github.io/images/ui/products/COLOR-PPF-HERO-BN.png"
+        end
         site.pages << page
         data["english_url"] = page.url
       end
