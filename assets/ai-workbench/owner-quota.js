@@ -1,4 +1,4 @@
-// The bridge derives these values from the authenticated Owner's full history.
+// The bridge derives these values from the authenticated Owner's job records.
 // Local time, the displayed photo and browser storage never authorize a job.
 export function createOwnerQuota(balance, number) {
   const exhausted = '換色額度已用完';
@@ -48,14 +48,13 @@ export function createOwnerQuota(balance, number) {
   }
   function message() {
     if (current?.held) return '最後一張額度已為先前的換色保留。請稍候查看處理結果，無須重複送出。';
-    const note = '目前已達 24 小時內 15 張的生成上限。';
-    if (!current?.next) return note;
+    if (!current?.next) return '從本輪第一張成功生成起算，滿 24 小時後將一次恢復 15 張額度。';
     const taipeiTime = new Intl.DateTimeFormat('zh-TW', {
       timeZone: 'Asia/Taipei', hourCycle: 'h23', hour: '2-digit', minute: '2-digit',
     });
     const day = time => Math.floor((time + 8 * 3600000) / 86400000);
     const when = day(current.now) === day(current.next) ? '今天' : '明天';
-    return note + '下一張額度將於' + when + ' ' + taipeiTime.format(current.next) + ' 恢復。';
+    return when + ' ' + taipeiTime.format(current.next) + ' 將一次恢復 15 張額度。';
   }
   return { clear, observe, refresh, exhausted, message };
 }

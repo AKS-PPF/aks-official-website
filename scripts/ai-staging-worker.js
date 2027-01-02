@@ -101,30 +101,51 @@ async function bridgeSource(key,request) {
 const quotaLimit = 15;
 const dayMs = 24 * 60 * 60 * 1000;
 
+// Each period begins at its first success. The first image completed at
+// or after the deadline belongs to a new period, even after a long break.
+function currentPeriod(times, start, now) {
+  for (let i = start + 1; i < times.length; i++) {
+    if (times[i] >= times[start] + dayMs) start = i;
+  }
+  return start < times.length && now < times[start] + dayMs ? start : times.length;
+}
+
 function ownerQuota({ jobs, serverTime }) {
   const now = Date.parse(serverTime);
   if (!Array.isArray(jobs) || !Number.isFinite(now)) throw new Error('invalid-history');
-  const expiries = [], seen = new Set();
-  let held = 0, coversWindow = jobs.length < 100;
+  const successes = [], seen = new Set();
+  let held = 0, oldestStart = Infinity;
   for (const job of jobs) {
     if (!job?.id || !job.requestId || !['mock', 'real'].includes(job.mode)) throw new Error('invalid-job');
     if (job.mode !== 'real' || seen.has(job.id)) continue;
     seen.add(job.id);
-    if (Date.parse(job.createdAt) <= now - dayMs) coversWindow = true;
+    const created = Date.parse(job.createdAt);
+    if (!Number.isFinite(created)) throw new Error('invalid-creation');
+    oldestStart = Math.min(oldestStart, created);
     if (job.status === 'failed') continue;
     if (job.status === 'processing' || job.status === 'unknown') { held++; continue; }
     const finished = Date.parse(job.finishedAt);
     if (job.status !== 'success' || !Number.isFinite(finished)) throw new Error('invalid-completion');
-    if (finished + dayMs > now) expiries.push(finished + dayMs);
+    successes.push(finished);
   }
-  // api_read is capped at 100 newest rows. Never grant capacity from an
-  // incomplete window. Older real jobs cannot overlap a later Owner job.
-  if (!coversWindow) throw new Error('incomplete-history');
-  expiries.sort((a, b) => a - b);
-  const used = expiries.length + held;
-  const next = expiries[Math.max(0, used - quotaLimit)];
-  return { remaining: Math.max(0, quotaLimit - used), held, serverTime,
-    nextAvailableAt: next ? new Date(next).toISOString() : null };
+
+  // Do not truncate to the last 24 hours. An earlier success may determine
+  // which side of a reset a newer success falls on.
+  successes.sort((a, b) => a - b);
+  const first = currentPeriod(successes, 0, now);
+  if (jobs.length >= 100) {
+    // The API lists the newest 100 jobs. With serialized real jobs, a
+    // hidden period can extend at most one day past the oldest visible start.
+    // Only use the result when all possible first visible periods agree.
+    const cutoff = oldestStart + dayMs;
+    if (now < cutoff) throw new Error('incomplete-history');
+    for (let i = 0; i < successes.length && successes[i] < cutoff; i++) {
+      if (currentPeriod(successes, i + 1, now) !== first) throw new Error('ambiguous-period');
+    }
+  }
+  const used = successes.length - first + held;
+  const resetAt = first < successes.length ? new Date(successes[first] + dayMs).toISOString() : null;
+  return { remaining: Math.max(0, quotaLimit - used), held, serverTime, nextAvailableAt: resetAt };
 }
 
 function quotaResponse(status, value) {
