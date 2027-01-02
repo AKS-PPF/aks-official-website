@@ -8,6 +8,12 @@
       <h1 id="ai-start-title"><span class="ai-start-accent">選色</span>不再靠想像<span class="ai-start-period">。</span></h1>
       <p class="ai-start-description">上傳愛車照片，從喜歡的膜色開始。<br>看看愛車還有多少不同可能。</p>
     </div>
-    <button id="ai-start-button" type="button">開始實車換色<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="ai-start-button" type="button" aria-haspopup="dialog" aria-controls="ai-start-usage">開始實車換色<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <dialog id="ai-start-usage" aria-labelledby="ai-usage-title" aria-describedby="ai-usage-limit ai-usage-recovery">
+    <h2 id="ai-usage-title">AI 實車換色使用說明</h2>
+    <p id="ai-usage-limit">24 小時內最多可生成 <strong>15 張</strong>換色預覽圖。</p>
+    <p id="ai-usage-recovery">每次成功生成後，該筆額度將於 24 小時後自動恢復。</p>
+    <button type="button" id="ai-usage-confirm" autofocus>我知道了</button>
+  </dialog>
 </section>

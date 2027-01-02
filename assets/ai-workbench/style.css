@@ -790,14 +790,16 @@ dialog p {
 .aks-workbench .workspace {grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:12px;}
 .aks-workbench .preview-heading {height:40px;flex-shrink:0;align-items:center;}
 .aks-workbench #recent-open {width:80px;min-height:30px;font-size:15px;letter-spacing:.07em;border:0;border-bottom:1px solid currentColor;border-radius:0;padding:4px 0;text-decoration:none;color:#fff;}
-.aks-workbench #share-prepare {width:40px;height:30px;min-width:40px;min-height:30px;padding:0;border:0;border-radius:6px;color:#fff;}
+.aks-workbench #quota-balance {color:#fff;font-size:clamp(13px,3.75vw,15px);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.aks-workbench #quota-balance.is-low {color:#ff525d;}
+.aks-workbench #share-prepare {grid-column:2;width:40px;height:35px;min-width:40px;min-height:35px;padding:0;border:0;border-radius:6px;color:#fff;}
 .aks-workbench #share-prepare img {display:none;}
-.aks-workbench #share-prepare::before {content:'';display:block;width:30px;height:30px;background-color:currentColor;-webkit-mask:url('/ui-share.svg') center/contain no-repeat;mask:url('/ui-share.svg') center/contain no-repeat;transition:background-color 0.3s ease-in-out;}
+.aks-workbench #share-prepare::before {content:'';display:block;width:21px;height:24px;background-color:currentColor;-webkit-mask:url('/ui-share.svg') center/contain no-repeat;mask:url('/ui-share.svg') center/contain no-repeat;transition:background-color 0.3s ease-in-out;}
 .aks-workbench #preview-navigation {flex:none;display:flex;flex-direction:column;}
 .aks-workbench .stage {height:auto;aspect-ratio:382/250;max-height:33dvh;border-radius:10px;}
 .aks-workbench #preview {touch-action:pan-y pinch-zoom;cursor:zoom-in;}
 .aks-workbench .upload-empty {padding:12px;}
-.aks-workbench .upload-icon {display:block;width:35px;height:35px;margin-inline:auto;}
+.aks-workbench .upload-icon {display:block;width:40px;height:35px;margin-inline:auto;}
 .aks-workbench .upload-empty h1 {font-family:inherit;font-size:18px;font-weight:500;margin:12px 0 20px;}
 .aks-workbench #choose {width:120px;min-height:35px;border:1px solid #fff3;border-radius:6px;font-size:14px;letter-spacing:.07em;padding:6px 12px;}
 /* Official color-page visuals; only the workbench owns these controls. */
@@ -814,9 +816,10 @@ dialog p {
 .aks-workbench #carousel-dots button[aria-current=true] {width:24px;}
 .aks-workbench #carousel-dots button[aria-current=true]::after {width:16px;border-radius:4px;background:var(--red);}
 .aks-workbench #carousel-dots button:focus-visible {outline-offset:-2px;}
-.aks-workbench .photo-toolbar {height:45px;justify-content:space-between;gap:10px;padding-top:10px;}
+.aks-workbench .photo-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);height:45px;gap:10px;padding-top:10px;}
 .aks-workbench .photo-toolbar button:not(.icon-button) {min-width:105px;min-height:35px;font-size:14px;letter-spacing:.07em;border-radius:6px;border-color:#fff3;padding:6px 12px;}
-.aks-workbench #current-feedback {margin-left:auto;}
+.aks-workbench #replace {grid-column:1;justify-self:start;}
+.aks-workbench #current-feedback {grid-column:3;justify-self:end;}
 .aks-workbench .task-state[data-tone=neutral] #status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .aks-workbench .color-tools {gap:12px;margin:0 10px 20px;min-height:30px;height:30px;}
 .aks-workbench .search-field {height:30px;width:170px;max-width:60%;gap:7px;border-bottom:1px solid #fff;}

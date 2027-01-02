@@ -11,6 +11,7 @@ import { workbenchLocale } from './workbench-locale.js';
 import { createDialogUI } from './dialog-ui.js';
 import { createResultShare } from './result-share.js';
 import { createResultImages } from './result-images.js';
+import { createOwnerQuota } from './owner-quota.js';
 import { createGenerationProgress } from './generation-progress.js';
 import { readPublicCatalog } from '../ai-integration/public-catalog.js';
 import { takeColorEntryIntent } from './color-entry.js';
@@ -19,6 +20,7 @@ document.documentElement.lang = ui.language;
 ui.apply(document);
 
 const $ = id => document.getElementById(id);
+const ownerQuota = createOwnerQuota($('quota-balance'), $('quota-remaining'));
 const generationProgress = createGenerationProgress($('generation-progress'), $('generation-percent'));
 window.addEventListener('offline', () => generationProgress.stop());
 const dialogs = createDialogUI({ document });
@@ -56,6 +58,7 @@ const resultImages = createResultImages({
   onDenied: invalidateResult,
 });
 function resetTimeContext(reason) {
+  if (reason === 'session-revalidation-required') ownerQuota.clear();
   if (reason === 'session-revalidation-required' || reason === 'photo-context-changed') resultImages.clear();
   else resultImages.pause();
   clockContext++; serverClock.invalidate(reason); clearPreparedShare();
@@ -79,8 +82,8 @@ function showProblem(text) {
   guardController?.abort();
   const title = $('problem-title').querySelector('span');
   const daily = text === ui.messages.dailyFull;
-  title.textContent = daily ? ui.messages.dailyFull : text === ui.messages.guardRequired ? ui.messages.guardTitle : ui.text('ui312');
-  lastError = text; $('problem-message').textContent = daily ? ui.messages.dailyReset : text;
+  title.textContent = text === ownerQuota.exhausted ? text : daily ? ui.messages.dailyFull : text === ui.messages.guardRequired ? ui.messages.guardTitle : ui.text('ui312');
+  lastError = text; $('problem-message').textContent = text === ownerQuota.exhausted ? ownerQuota.message() : daily ? ui.messages.dailyReset : text;
   if (!dialog.open) { errorFocus = document.activeElement; if (typeof dialog.showModal === 'function') dialogs.open(dialog); else dialog.setAttribute('open', ''); }
 
 }
@@ -328,6 +331,8 @@ function apiErrorMessage(code, fallback = ui.text('ui036')) {
     'browser-real-disabled': ui.text('ui043'),
     'real-busy': ui.text('ui044'),
     'queue-full': ui.messages.queueFull,
+    'owner-quota-exhausted': ownerQuota.exhausted,
+    'owner-quota-unavailable': '暫時無法確認剩餘額度，這次未送出換色。請稍後再試。',
     'daily-paid-limit': ui.messages.dailyFull,
     'staging-limit': ui.messages.sessionFull,
     'temporary-cooldown': ui.messages.cooldown,
@@ -394,6 +399,7 @@ async function request(path, options = {}) {
       : data && typeof data === 'object' && !Array.isArray(data);
     serverClock.observe(timeTicket, data, { ok: response.ok, json: /^application\/json(?:\s*;|$)/i.test(response.headers?.get('content-type') || ''),
       current: current && matching, method, path, receivedAt });
+    if (current && path === '/api/session' && integratedWorkbench) void ownerQuota.refresh();
     if (session === sessionContext) observeFamilyResponse(path, data, ticket, expectedId, method, !current);
   }
   else {
@@ -407,6 +413,8 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const code = apiErrorCode(data), error = new Error(apiErrorMessage(code, typeof data?.error === 'string' ? data.error : undefined));
     error.status = response.status; error.code = code;
+    if (current && code === 'owner-quota-exhausted') ownerQuota.observe(data.quota);
+    if (current && code === 'owner-quota-unavailable') void ownerQuota.refresh();
     if (current && response.status === 429 && code === 'challenge-required' && path === '/api/confirmations') {
       error.siteKey = data.error?.siteKey;
     }
@@ -1103,7 +1111,7 @@ function clearPhoto() {
   resetHistory();
   $('preview').hidden = true; $('preview').removeAttribute('src');
   $('preview-open').hidden = true;
-  $('preview-error').hidden = true; $('upload-empty').hidden = false; $('replace').hidden = true;
+  $('preview-error').hidden = true; $('upload-empty').hidden = false; $('replace').hidden = !integratedWorkbench;
   $('download').hidden = true; $('download').removeAttribute('href'); $('result-warning').hidden = true;
   $('history').replaceChildren(); $('history-count').textContent = ui.text('ui087'); $('history-empty').hidden = false;
   $('result-tab').textContent = ui.text('ui074');
@@ -1249,6 +1257,7 @@ async function watch(job) {
   if (polling) return;
   polling = true; busy = true; controls(); $('refresh-job').hidden = false;
   state.jobId = job.id; state.requestId = job.requestId; persist();
+  if (job.status === 'processing' && job.mode === 'real') void ownerQuota.refresh();
   let deadline = Date.now() + 15 * 60 * 1000;
   try {
     while (job.status === 'processing') {
@@ -1262,6 +1271,7 @@ async function watch(job) {
       // Background tabs can be suspended for longer than the query window.
       if (Date.now() - started > 15000) deadline = Date.now() + 15 * 60 * 1000;
     }
+    if (job.mode === 'real') void ownerQuota.refresh();
     if (job.status === 'success') {
       generationStage(4, job);
       const viewable = job.uploadId === upload?.id && availableResult(job);
@@ -1726,6 +1736,7 @@ async function resumeWorkbench() {
   lastResume = performance.now();
   if (adapter.cloud && !sessionReady) return initializeWorkbench({ resume: true });
   if (!upload && state.requestId && !polling && !recovering) return initializeWorkbench({ resume: true });
+  if (integratedWorkbench && sessionReady) void ownerQuota.refresh();
   await refreshFamily({ invalidate: true });
   if (sessionReady && hasPendingSubmission() && phase === 'unknown') await recover();
 }
@@ -1753,6 +1764,7 @@ window.addEventListener('pagehide', () => { generationProgress.stop(); resetTime
 window.addEventListener('offline', () => { resetTimeContext('network-offline'); controls(); });
 window.addEventListener('storage', event => {
   if (event.key !== STORAGE && event.key !== null) return;
+  if (integratedWorkbench && sessionReady) void ownerQuota.refresh();
   sessionContext++; resultImages.clear(); closeLightbox({ restoreFocus: false }); clearPreparedShare();
   if (resultPreview?.url) { $('preview').removeAttribute('src'); URL.revokeObjectURL(resultPreview.url); resultPreview.url = null; }
   historyObserver?.disconnect(); $('history').replaceChildren(); $('compare-grid').replaceChildren();

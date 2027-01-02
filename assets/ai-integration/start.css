@@ -139,6 +139,51 @@
   transform: scale(.99);
 }
 
+#ai-start-usage {
+  width: min(420px, 100% - 32px);
+  margin: auto;
+  padding: clamp(20px, 6vw, 32px);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  background: #0b0b0b;
+  color: #fff;
+  text-align: center;
+}
+#ai-start-usage::backdrop { background: rgba(0,0,0,.76); }
+#ai-usage-title {
+  margin: 0 0 18px;
+  font-family: inherit;
+  font-size: clamp(19px, 5vw, 22px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .06em;
+}
+#ai-start-usage p {
+  margin: 0;
+  font-size: clamp(14px, 3.7vw, 16px);
+  line-height: 1.8;
+  text-wrap: balance;
+}
+#ai-usage-limit strong { color: #ff515c; white-space: nowrap; }
+#ai-start-usage #ai-usage-recovery { margin-top: 6px; color: #ccc; }
+#ai-usage-confirm {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ai-start-red);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  cursor: pointer;
+}
+#ai-usage-confirm:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+#ai-usage-confirm:is(:hover, :active) { background-color: #c81f2a; }
+
 /* Portrait layout: place the copy above the hood and the action by the bumper. */
 @media (max-aspect-ratio: 1/1) {
   #ai-start { background: #000; }
