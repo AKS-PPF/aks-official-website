@@ -128,6 +128,8 @@
 }
 #ai-start #ai-start-button svg { width: 1.72em; height: 1.72em; }
 #ai-start :is(#ai-start-button, #ai-usage-confirm):focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+/* Dialog dismissal restores focus to Start. Keep the ring for keyboard navigation. */
+html[data-input-modality="pointer"] #ai-start #ai-start-button:focus { outline: none; }
 @media (hover: hover) and (pointer: fine) {
   #ai-start :is(#ai-start-button, #ai-usage-confirm):hover {
     background-color: #e02431;
