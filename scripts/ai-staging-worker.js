@@ -5,7 +5,7 @@ const upstreamOrigin = 'https://aks-ai-web-staging-staging.up.railway.app';
 const projectHost = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)?aks-official-staging\.pages\.dev$/;
 const uuid = '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
 const routes = {
-  GET: new RegExp(`^/api/(?:branding/logo|config|session|colors(?:/GTPU-\\d{4}/(?:reference|display|thumbnail))?|uploads|jobs(?:/active)?|uploads/${uuid}(?:/thumbnail)?|jobs/${uuid}(?:/feedback)?|submissions/${uuid}|results/${uuid}(?:/thumbnail)?)$`, 'i'),
+  GET: new RegExp(`^/api/(?:branding/logo|quota|config|session|colors(?:/GTPU-\\d{4}/(?:reference|display|thumbnail))?|uploads|jobs(?:/active)?|uploads/${uuid}(?:/thumbnail)?|jobs/${uuid}(?:/feedback)?|submissions/${uuid}|results/${uuid}(?:/thumbnail)?)$`, 'i'),
   POST: new RegExp(`^/api/(?:guard/verify|session|uploads|jobs|confirmations|jobs/${uuid}/feedback|uploads/${uuid}/select)$`, 'i'),
   DELETE: new RegExp(`^/api/uploads/${uuid}$`, 'i'),
 };
@@ -94,6 +94,84 @@ async function bridgeSource(key,request) {
   return Array.from(new Uint8Array(signature),v=>v.toString(16).padStart(2,'0')).join('');
 }
 
+// Staging only. Consult the same authenticated Owner's unfiltered job list,
+// never the browser's selected photo, result URLs, local storage or clock.
+// The API serializes real jobs per Owner and validates the original token
+// and request contents on idempotent replays.
+const quotaLimit = 15;
+const dayMs = 24 * 60 * 60 * 1000;
+
+function ownerQuota({ jobs, serverTime }) {
+  const now = Date.parse(serverTime);
+  if (!Array.isArray(jobs) || !Number.isFinite(now)) throw new Error('invalid-history');
+  const expiries = [], seen = new Set();
+  let held = 0, coversWindow = jobs.length < 100;
+  for (const job of jobs) {
+    if (!job?.id || !job.requestId || !['mock', 'real'].includes(job.mode)) throw new Error('invalid-job');
+    if (job.mode !== 'real' || seen.has(job.id)) continue;
+    seen.add(job.id);
+    if (Date.parse(job.createdAt) <= now - dayMs) coversWindow = true;
+    if (job.status === 'failed') continue;
+    if (job.status === 'processing' || job.status === 'unknown') { held++; continue; }
+    const finished = Date.parse(job.finishedAt);
+    if (job.status !== 'success' || !Number.isFinite(finished)) throw new Error('invalid-completion');
+    if (finished + dayMs > now) expiries.push(finished + dayMs);
+  }
+  // api_read is capped at 100 newest rows. Never grant capacity from an
+  // incomplete window. Older real jobs cannot overlap a later Owner job.
+  if (!coversWindow) throw new Error('incomplete-history');
+  expiries.sort((a, b) => a - b);
+  const used = expiries.length + held;
+  const next = expiries[Math.max(0, used - quotaLimit)];
+  return { remaining: Math.max(0, quotaLimit - used), held, serverTime,
+    nextAvailableAt: next ? new Date(next).toISOString() : null };
+}
+
+function quotaResponse(status, value) {
+  return new Response(JSON.stringify(value), {
+    status, headers: { ...privateHeaders, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
+async function checkQuota(headers, body, submitting) {
+  if (!headers.has('Cookie')) return reject(401, 'unauthorized');
+  let input;
+  if (submitting) {
+    try { input = JSON.parse(new TextDecoder().decode(body)); }
+    catch { return reject(400, 'invalid-json'); }
+    if (input?.mode !== 'real') return null; // upstream still validates non-paid requests
+    if (typeof input.requestId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.requestId)) return reject(400, 'invalid-request-id');
+  }
+  const read = async path => {
+    const result = await fetch(upstreamOrigin + path, { headers, redirect: 'manual', cache: 'no-store' });
+    if (result.status !== 200 || result.headers.has('Set-Cookie')) {
+      await result.body?.cancel();
+      if (result.status === 401) throw new Rejected(401, 'unauthorized');
+      throw new Error('no-history');
+    }
+    return result.json();
+  };
+  try {
+    const history = await read('/api/jobs');
+    if (submitting && Array.isArray(history.jobs)) {
+      if (history.jobs.some(job => job.requestId === input.requestId)) return null;
+      // Even a very old replay must go through the original SQL dedup checks.
+      if (history.jobs.length >= 100) {
+        const old = await read('/api/submissions/' + input.requestId).catch(() => null);
+        if (old?.requestId === input.requestId) return null;
+      }
+    }
+    const quota = ownerQuota(history);
+    if (!submitting) return quotaResponse(200, quota);
+    if (quota.remaining === 0) return quotaResponse(429, { error: { code: 'owner-quota-exhausted' }, quota });
+    return null;
+  } catch (error) {
+    if (error instanceof Rejected) throw error;
+    // This rejection is before forwarding a POST, not a lost write response.
+    return reject(429, 'owner-quota-unavailable');
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -117,6 +195,12 @@ export default {
         'X-Forwarded-Proto': 'https',
       });
       if (cookie) headers.set('Cookie', cookie);
+      const path = url.pathname.toLowerCase();
+      if (request.method === 'GET' && path === '/api/quota') return await checkQuota(headers, body, false);
+      if (request.method === 'POST' && (path === '/api/jobs' || path === '/api/confirmations')) {
+        const denied = await checkQuota(headers, body, true);
+        if (denied) return denied;
+      }
       const type = request.headers.get('Content-Type');
       if (type && request.method !== 'GET') headers.set('Content-Type', type);
       // One upstream attempt only. A lost POST response must stay uncertain;

@@ -6,7 +6,10 @@ if (start && !start.hidden && button) {
   const hero = start.querySelector('[data-start-src]');
   if (hero) hero.src = hero.dataset.startSrc;
 
-  button.addEventListener('click', () => {
+  const usage = document.getElementById('ai-start-usage');
+  button.addEventListener('click', () => usage.showModal());
+  document.getElementById('ai-usage-confirm').addEventListener('click', () => {
+    usage.close();
     document.dispatchEvent(new CustomEvent('aks:workbench-start'));
   });
 }
